@@ -148,7 +148,7 @@
               Materia Medica & Bach System
             </span>
           </div>
-          <p class="text-xs text-sage-200">經典七面向順勢辨證・藥典查詢・巴赫花精情緒平衡</p>
+          <p id="header-dim-subtitle" class="text-xs text-sage-200">經典七面向順勢辨證・藥典查詢・巴赫花精情緒平衡</p>
         </div>
       </div>
 
@@ -234,7 +234,7 @@
           <div>
             <h2 class="font-serif text-lg font-bold flex items-center gap-2">
               <i class="fa-solid fa-clipboard-list text-amber-200"></i>
-              <span>經典順勢療法 7 面向諮詢評估</span>
+              <span id="form-dim-title">經典順勢療法 7 面向諮詢評估</span>
             </h2>
             <p class="text-xs text-sage-200 mt-0.5">填寫或點選越具體的感受與惡化好轉條件，順勢療方配對精準度越高</p>
           </div>
@@ -491,7 +491,7 @@
           <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-300 shadow-sm space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label for="dim-crm" class="flex items-center gap-2 text-sm font-bold text-sage-900">
-                <span class="inline-flex items-center justify-center px-2 h-5 rounded-full bg-amber-600 text-white text-[11px] font-bold">CRM</span>
+                <span class="inline-flex items-center justify-center px-2 h-5 rounded-full bg-amber-600 text-white text-[11px] font-bold">8 · CRM</span>
                 <span>慢性反應模式 (Chronic Reactive Mode)</span>
                 <span class="text-[11px] font-medium text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded">僅慢性體質藥加權</span>
               </label>
@@ -547,7 +547,7 @@
                 請點選下方「任一種」分析方式，立即產生配對報告
               </h3>
             </div>
-            <span class="text-xs text-sage-600">
+            <span id="cta-dim-hint" class="text-xs text-sage-600">
               填寫完 7 大面向後即可開始（3 種引擎皆可分別點擊交叉對照）
             </span>
           </div>
@@ -691,7 +691,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.79</span>
+        <span>Version 1.80</span>
       </div>
     </div>
   </footer>
@@ -706,7 +706,7 @@
         </h3>
         <button type="button" onclick="closeGuidedModal()" class="px-2.5 py-1 rounded-lg bg-sage-700 hover:bg-sage-600 text-linen-50 text-xs font-bold transition flex items-center gap-1.5">
           <i class="fa-solid fa-xmark"></i>
-          <span>返回 8 面向畫面</span>
+          <span id="guided-return-label">返回 7 面向畫面</span>
         </button>
       </div>
       <iframe id="guided-iframe" class="w-full flex-1 border-0 bg-[#F5F3EE]" title="引導模式問卷"></iframe>
@@ -719,7 +719,7 @@
       <div class="bg-sage-800 px-5 py-4 flex items-center justify-between text-linen-50">
         <h3 class="font-serif font-bold text-base sm:text-lg flex items-center gap-2">
           <i class="fa-solid fa-file-import text-amber-300"></i>
-          <span>整塊貼入外部整理資料（自動分類至 7 大面向）</span>
+          <span id="import-modal-title">整塊貼入外部整理資料（自動分類至 7 大面向）</span>
         </h3>
         <button type="button" onclick="closeImportModal()" class="text-sage-300 hover:text-white transition">
           <i class="fa-solid fa-xmark text-lg"></i>
@@ -756,7 +756,7 @@
           <button type="button" onclick="parseAndFillFromImport()"
             class="px-5 py-2 text-sm font-bold bg-sage-700 hover:bg-sage-800 text-white rounded-xl shadow transition flex items-center gap-2">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span>解析並填入 7 大面向</span>
+            <span id="import-modal-submit">解析並填入 7 大面向</span>
           </button>
         </div>
       </div>
@@ -2757,9 +2757,26 @@
 
     function setDiseaseNature(nature) {
       diseaseNature = nature;
+      const isChronic = nature === 'chronic';
+      const dimNum = isChronic ? '8' : '7';
+      const dimZh = isChronic ? '八' : '七';
       const btnAcute = document.getElementById('nature-acute');
       const btnChronic = document.getElementById('nature-chronic');
       const crmPanel = document.getElementById('crm-panel');
+      const headerSub = document.getElementById('header-dim-subtitle');
+      const formTitle = document.getElementById('form-dim-title');
+      const ctaHint = document.getElementById('cta-dim-hint');
+      const guidedReturn = document.getElementById('guided-return-label');
+      const importTitle = document.getElementById('import-modal-title');
+      const importSubmit = document.getElementById('import-modal-submit');
+
+      if (headerSub) headerSub.textContent = `經典${dimZh}面向順勢辨證・藥典查詢・巴赫花精情緒平衡`;
+      if (formTitle) formTitle.textContent = `經典順勢療法 ${dimNum} 面向諮詢評估`;
+      if (ctaHint) ctaHint.textContent = `填寫完 ${dimNum} 大面向後即可開始（3 種引擎皆可分別點擊交叉對照）`;
+      if (guidedReturn) guidedReturn.textContent = `返回 ${dimNum} 面向畫面`;
+      if (importTitle) importTitle.textContent = `整塊貼入外部整理資料（自動分類至 ${dimNum} 大面向）`;
+      if (importSubmit) importSubmit.textContent = `解析並填入 ${dimNum} 大面向`;
+
       if (nature === 'acute') {
         btnAcute.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-white shadow";
         btnChronic.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-sage-200 hover:text-white";
@@ -3821,7 +3838,7 @@ renderResponsiveStart();
           rawBox.value = event.data.text;
         }
         parseAndFillFromImport();
-        showToast('已將引導模式資料送入「貼入外部整理資料」並完成 7 大面向分類！');
+        showToast(`已將引導模式資料送入「貼入外部整理資料」並完成 ${diseaseNature === 'chronic' ? '8' : '7'} 大面向分類！`);
       }
     });
 
@@ -4046,8 +4063,10 @@ renderResponsiveStart();
     }
 
     function countFilledDimensions(inputs) {
-      return ['cause', 'symptom', 'sensation', 'modality', 'concomitant', 'emotion', 'sensitive']
-        .filter(k => (inputs[k] || '').length > 0).length;
+      const keys = diseaseNature === 'chronic'
+        ? ['cause', 'symptom', 'sensation', 'modality', 'concomitant', 'emotion', 'sensitive', 'crm']
+        : ['cause', 'symptom', 'sensation', 'modality', 'concomitant', 'emotion', 'sensitive'];
+      return keys.filter(k => (inputs[k] || '').length > 0).length;
     }
 
     function matchBachFlower(emotionText, allText) {
@@ -4806,7 +4825,7 @@ renderResponsiveStart();
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>AI 辨證分析中...</span>`;
 
       const systemPrompt = `你是一位精通 S.R. Phatak Concise Materia Medica、materiamedica.info 與英國 Bach Centre 38 種巴赫花精的順勢療法專家。
-請根據使用者提供的 7 面向諮詢資訊與病程性質（${diseaseNature === 'acute' ? '急性' : '慢性'}），嚴格遵守以下規則輸出 JSON：
+請根據使用者提供的 ${diseaseNature === 'chronic' ? '8' : '7'} 面向諮詢資訊與病程性質（${diseaseNature === 'acute' ? '急性' : '慢性'}），嚴格遵守以下規則輸出 JSON：
 1. 除了藥物英文名稱外，所有內容一律使用「繁體中文」。
 2. 藥物請固定建議 5 種最匹配的順勢藥物（前 5 名），依匹配度由高至低排列。
 3. Potency 只能從 "5CH", "9CH", "15CH", "30CH", "200CH", "200K" 中選擇。急性建議 "9CH" 或 "200K"；慢性建議 "30CH" 或 "200CH"。用量嚴格規則：凡屬「症狀藥」一律固定填寫「1 天 3 次，餐前使用」；凡屬「體質藥」一律固定填寫「1 天 1 次，或 1 周 1 次」。
@@ -5125,7 +5144,7 @@ renderResponsiveStart();
             </div>
             <div class="space-y-2 flex-1">
               <h4 class="font-bold text-sage-900 text-sm sm:text-base">
-                智能諮詢引導：補充以下細節可讓順勢配對更精準（目前填寫 ${filledCount} / 7 面向）
+                智能諮詢引導：補充以下細節可讓順勢配對更精準（目前填寫 ${filledCount} / ${diseaseNature === 'chronic' ? '8' : '7'} 面向）
               </h4>
               <p class="text-xs sm:text-sm text-sage-700">
                 順勢療法講究「個體化辨證」，相同的病名因感受與惡化條件不同，使用的藥物完全不同。您可以點擊下方項目返回補充：
@@ -5180,7 +5199,7 @@ renderResponsiveStart();
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-linen-200 pb-2.5">
             <h3 class="font-serif text-base font-bold text-sage-900 flex items-center gap-2">
               <i class="fa-solid fa-clipboard-check text-sage-700"></i>
-              <span>7 大面向評估摘要</span>
+              <span>${diseaseNature === 'chronic' ? '8' : '7'} 大面向評估摘要</span>
             </h3>
             <span class="text-xs text-sage-600 font-mono">評估時間：${nowStr}｜病程：${diseaseNature === 'acute' ? '急性 (Acute)' : '慢性 (Chronic)'}</span>
           </div>
@@ -5519,7 +5538,7 @@ renderResponsiveStart();
 
           <!-- Section 1: 7 Dimensions -->
           <div style="page-break-inside:avoid; break-inside:avoid; margin-bottom:16px;">
-            <div style="font-size:13px; font-weight:700; color:#000000; border-left:4px solid #111111; padding-left:8px; margin-bottom:7px;">一、7 大面向評估摘要</div>
+            <div style="font-size:13px; font-weight:700; color:#000000; border-left:4px solid #111111; padding-left:8px; margin-bottom:7px;">一、${diseaseNature === 'chronic' ? '8' : '7'} 大面向評估摘要</div>
             <table style="width:100%; border-collapse:collapse;">
               ${dimRows}
             </table>
