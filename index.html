@@ -691,7 +691,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.76</span>
+        <span>Version 1.77</span>
       </div>
     </div>
   </footer>
@@ -3026,7 +3026,7 @@ const INTAKE_FIELDS = [
   ['concomitant', '5. 伴隨症狀 (Concomitants)'],
   ['emotion', '6. 情緒與行為 (Mind & Emotion)'],
   ['sensitive', '7. 對什麼較敏感 (Sensitivities)'],
-  ['crm', 'CRM 慢性反應模式'],
+  ['crm', '8. CRM 慢性反應模式'],
 ];
 const clean = v => String(v || '').replace(/[【】]/g, ' ').replace(/\\s+/g, ' ').trim();
 const missing = /^(?:未填(?:歲)?|未提供|未提供／待補充|不知道(?:／無明顯誘因)?|沒有明顯可觀察特徵|沒有特別固定的疾病傾向|沒有固定(?:位子|位置|側別))$/;
@@ -3844,7 +3844,7 @@ renderResponsiveStart();
 5. 伴隨症狀 (Concomitants)【動作笨拙、每次生病後都很虛弱】
 6. 情緒與行為 (Mind & Emotion)【需要陪伴、易怒】
 7. 對什麼較敏感 (Sensitivities)【很怕冷】
-CRM 慢性反應模式【MRS (Sycotic 淋病質) + MRP (Psoric 疥癬質)｜緩慢潛伏發展、慢慢越來越嚴重；發作具週期性（每年固定季節反覆）】`;
+8. CRM 慢性反應模式【MRS (Sycotic 淋病質) + MRP (Psoric 疥癬質)｜緩慢潛伏發展、慢慢越來越嚴重；發作具週期性（每年固定季節反覆）】`;
     }
 
     function parseAndFillFromImport() {
