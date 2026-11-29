@@ -691,7 +691,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.75</span>
+        <span>Version 1.76</span>
       </div>
     </div>
   </footer>
@@ -4924,7 +4924,7 @@ CRM 慢性反應模式【MRS (Sycotic 淋病質) + MRP (Psoric 疥癬質)｜緩�
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>AI 檢索藥典中...</span>`;
 
       const systemPrompt = `你是一位精通 S.R. Phatak Concise Materia Medica 與 materiamedica.info 的順勢療法專家。
-使用者正在「單純查詢順勢藥名」，請輸出該藥物的完整繁體中文藥典說明（藥名保留英文拉丁學名），包含 Origin（原料來源，說明屬於植物界、礦物界、動物界或生物製劑及具體取材部位）與 Affinity（作用部位／親和力，說明該藥物主要作用的器官、組織或系統）。
+使用者正在「單純查詢順勢藥名」，請輸出該藥物的完整繁體中文藥典說明（藥名保留英文拉丁學名），包含 Origin（原料來源，說明屬於植物界、礦物界、動物界或生物製劑及具體取材部位）、Affinity（作用部位／親和力，說明該藥物主要作用的器官、組織或系統）與 Etiology（病因／誘發因素，說明 S.R. Phatak 或經典藥典明確記載的典型病因或誘因；若藥典未特別記載請回傳空字串 ""，切勿自行編造）。
 【重要排版規範（黑體字與底線區分）】：在 indications、sensation、modality、concomitants、mind、sensitivities 各欄位中，請嚴格區分兩種標示方式：(1) 凡屬於 S.R. Phatak 藥典中的黑體字／大寫關鍵症狀（Bold / CAPITALS），請使用 Markdown 粗體 **關鍵詞彙** 包覆（例如：**凌晨1點至3點**、**完全不口渴**）；(2) 凡屬於高 IDF 稀缺度或罕見鑑別特徵（Organon §153 奇特、罕見、具鑑別力之描述），請改用雙底線 __稀缺詞彙__ 包覆呈現底線，切勿使用粗體 **。
 注意：單純查詢藥名時絕對不要包含巴赫花精。Potency 只能從 "5CH", "9CH", "15CH", "30CH", "200CH", "200K" 中選擇。
 藥物的中文名稱（zh）必須嚴格使用台灣順勢療法標準繁體中文譯名（例如 Pulsatilla 為「白頭翁」、Nux vomica 為「馬錢子」），嚴禁自行捏造別名、誤譯或加上多餘的括號備註。`;
@@ -4943,6 +4943,7 @@ CRM 慢性反應模式【MRS (Sycotic 淋病質) + MRP (Psoric 疥癬質)｜緩�
                 zh: { type: "STRING" },
                 origin: { type: "STRING" },
                 affinity: { type: "STRING" },
+                etiology: { type: "STRING" },
                 indications: { type: "STRING" },
                 sensation: { type: "STRING" },
                 modality: { type: "STRING" },
@@ -4950,7 +4951,7 @@ CRM 慢性反應模式【MRS (Sycotic 淋病質) + MRP (Psoric 疥癬質)｜緩�
                 mind: { type: "STRING" },
                 sensitivities: { type: "STRING" }
               },
-              required: ["en", "zh", "origin", "affinity", "indications", "sensation", "modality", "concomitants", "mind", "sensitivities"]
+              required: ["en", "zh", "origin", "affinity", "etiology", "indications", "sensation", "modality", "concomitants", "mind", "sensitivities"]
             }
           }
         }
@@ -5842,6 +5843,45 @@ CRM 慢性反應模式【MRS (Sycotic 淋病質) + MRP (Psoric 疥癬質)｜緩�
       return escaped;
     }
 
+    const CLASSIC_REMEDY_ETIOLOGY = {
+      "Aconitum napellus": "**暴露於乾冷風**、**突然受寒**、**驚嚇或恐懼**、流汗受壓抑、酷熱曝曬。",
+      "Belladonna": "受寒（特別是**頭部吹風或剪髮後**）、**日曬中暑**、流汗受抑。",
+      "Arnica montana": "**鈍性外傷、跌打撞擊、扭傷**、**過度勞累**、手術或牙科處置、驚嚇。",
+      "Nux vomica": "**熬夜與過度腦力勞動**、**暴飲暴食、飲酒、咖啡、辛辣刺激物**、**濫用藥物**、受寒、憤怒挫敗。",
+      "Arsenicum album": "**食物中毒（腐敗肉類、冰冷水果或冷水）**、受寒、焦慮驚嚇、過度勞累。",
+      "Pulsatilla": "**進食油膩食物、豬肉、糕點或冰品**、腳部受濕、情緒委屈。",
+      "Bryonia alba": "受寒、炎熱天吹冷風、**憤怒或委屈**、流汗受抑。",
+      "Rhus toxicodendron": "**淋雨受濕**、**流汗後吹風或洗冷水澡**、**過度用力搬重物拉傷**。",
+      "Gelsemium": "**壞消息、驚嚇、情緒激動**、**期待焦慮（考試、上台）**、潮濕炎熱天氣。",
+      "Chamomilla": "**劇烈憤怒、生氣**、**嬰幼兒長牙**、受風寒、過量咖啡或止痛藥。",
+      "Apis mellifica": "**蚊蟲叮咬**、過敏反應、嫉妒、憤怒、驚嚇或壞消息。",
+      "Ignatia amara": "**悲傷、失戀、親人離世**、**失望、委屈**、驚嚇、情緒壓抑。",
+      "Lycopodium clavatum": "長期消化代謝失調、**憤怒、焦慮、恐懼失敗**、過度飲食產氣食物。",
+      "Sulphur": "**皮疹、流汗或分泌物受到抑制**、過度用藥、飲酒。",
+      "Phosphorus": "過度勞累、體液流失、打雷閃電天氣變化、悲傷或驚嚇。",
+      "Aurum metallicum": "**深層悲傷、失望、自尊受挫**、財務或事業失敗、長期壓抑憤怒。",
+      "Calcarea carbonica": "受濕冷、過度勞累或搬重物、長期焦慮過度工作。",
+      "Calcarea phosphorica": "受濕冷、**悲傷或壞消息**、青少年快速成長、骨折外傷。",
+      "Carbo vegetabilis": "**大病或體液流失後元氣耗竭**、吃油膩或腐敗食物、受寒。",
+      "Causticum": "**乾冷北風吹拂**、長期悲傷、熬夜照顧病人、皮疹受抑、燒燙傷。",
+      "Graphites": "皮疹受抑、受寒、悲傷。",
+      "Kalium carbonicum": "受冷風、體液流失、過度勞累。",
+      "Lachesis muta": "**長期悲傷、失望、嫉妒**、**分泌物或月經受抑**、更年期變化、飲酒。",
+      "Natrum muriaticum": "**壓抑悲傷、失戀、委屈、失望**、**烈日曝曬**、奎寧等藥物過量。",
+      "Natrum sulfuricum": "**頭部外傷（腦震盪後遺症）**、**潮濕陰雨環境或居住潮濕處**、憤怒。",
+      "Nitricum acidum": "長期熬夜、過度焦慮、受寒、水銀類藥物過量。",
+      "Sepia": "荷爾蒙變化（懷孕、產後、更年期）、過度勞累照顧家庭、情緒壓抑、受濕冷。",
+      "Silicea": "**抑制腳汗**、**疫苗注射後**、頭部受風寒、過度腦力勞動、異物刺入。",
+      "Thuja occidentalis": "**疫苗注射後**、**潮濕寒冷天氣**、長期反覆用藥或感染抑制。",
+      "Coffea cruda": "**過度興奮、大喜過望**、突發驚喜、過量飲用咖啡或茶。",
+      "Hypericum perforatum": "**神經豐富部位外傷（夾傷手指、撞擊尾椎、脊椎外傷、穿刺傷、拔牙手術）**。",
+      "Mercurius solubilis": "夜間受寒、潮濕天氣、溫差劇變。",
+      "Allium cepa": "**受潮濕冷風吹襲**、花粉過敏原。",
+      "Euphrasia officinalis": "受風寒、外傷、花粉刺激。",
+      "Staphysagria": "**壓抑憤怒、委屈、羞辱、自尊受損**、**手術刀口與俐落切割傷**、性行為或導尿刺激。",
+      "Kalium bichromicum": "受濕冷、飲用啤酒。"
+    };
+
     function renderDirectRemedyResults(remedies, sourceLabel) {
       const container = document.getElementById('results-container');
       container.classList.remove('hidden');
@@ -5876,13 +5916,13 @@ CRM 慢性反應模式【MRS (Sycotic 淋病質) + MRP (Psoric 疥癬質)｜緩�
           </div>
 
           <div class="p-5 sm:p-6 space-y-4 text-sm leading-relaxed">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-200">
                 <h4 class="font-bold text-sage-900 mb-1 flex items-center gap-2">
                   <i class="fa-solid fa-seedling text-amber-600"></i>
                   <span>Origin（原料來源）</span>
                 </h4>
-                <p class="text-sage-800">${escapeHtml(rem.origin || '依順勢藥典標準原料製備')}</p>
+                <p class="text-sage-800">${formatMateriaMedicaBold(rem.origin || '依順勢藥典標準原料製備', rem.en)}</p>
               </div>
 
               <div class="bg-sage-50/80 p-4 rounded-xl border border-sage-200">
@@ -5890,7 +5930,15 @@ CRM 慢性反應模式【MRS (Sycotic 淋病質) + MRP (Psoric 疥癬質)｜緩�
                   <i class="fa-solid fa-bullseye text-sage-600"></i>
                   <span>Affinity（作用部位／親和力）</span>
                 </h4>
-                <p class="text-sage-800">${escapeHtml(rem.affinity || '依整體臨床表現與體質而定')}</p>
+                <p class="text-sage-800">${formatMateriaMedicaBold(rem.affinity || '依整體臨床表現與體質而定', rem.en)}</p>
+              </div>
+
+              <div class="bg-linen-50 p-4 rounded-xl border border-linen-200">
+                <h4 class="font-bold text-sage-900 mb-1 flex items-center gap-2">
+                  <i class="fa-solid fa-bolt text-amber-600"></i>
+                  <span>病因 (Etiology)</span>
+                </h4>
+                <p class="text-sage-800">${((rem.etiology || CLASSIC_REMEDY_ETIOLOGY[rem.en] || '').trim()) ? formatMateriaMedicaBold((rem.etiology || CLASSIC_REMEDY_ETIOLOGY[rem.en]).trim(), rem.en) : ''}</p>
               </div>
             </div>
 
