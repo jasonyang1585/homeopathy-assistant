@@ -691,7 +691,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.80</span>
+        <span>Version 1.81</span>
       </div>
     </div>
   </footer>
@@ -840,6 +840,79 @@
       { id: 37, en: "Wild Rose", zh: "野玫瑰", keywords: ["冷漠放棄", "順其自然", "缺乏動力", "提不起熱情"], desc: "對生活與健康抱持消極順命、無所謂的態度，缺乏改變現狀的熱情與生命動力。" },
       { id: 38, en: "Willow", zh: "柳樹", keywords: ["怨天尤人", "委屈不平", "心懷怨懟", "覺得命運不公"], desc: "覺得命運對自己不公平，內心積壓委屈、抱怨與苦澀感，難以釋懷並重新掌握生活主動權。" }
     ];
+
+
+    // =========================================================================
+    // 1B. BACH FLOWER EXTENDED METADATA (情緒群組、正向轉化潛能、常見別名)
+    // =========================================================================
+    const BACH_FLOWER_DETAILS = {
+      1:  { group: "對外界過度敏感", positive: "真誠面對內心感受，展現發自內心的平靜與幽默，不再需要戴著面具隱藏痛苦。", aliases: ["龍芽草花精"] },
+      2:  { group: "恐懼與害怕", positive: "建立內在安全感與信任，坦然面對未知事物，內心安穩沉著。", aliases: ["白楊", "白楊木", "白揚花精"] },
+      3:  { group: "過度關心他人", positive: "培養寬容、同理心與接納，能看見他人的優點與不同做法的價值。", aliases: ["山毛櫸", "山毛橘花精"] },
+      4:  { group: "對外界過度敏感", positive: "溫柔而堅定地設立界線，懂得適時說「不」，在服務他人的同時照顧自己。", aliases: ["矢車菊花精"] },
+      5:  { group: "徬徨與不確定", positive: "信任自己的直覺與內在智慧，果斷做出決定並安心前行。", aliases: ["水蕨花精"] },
+      6:  { group: "恐懼與害怕", positive: "在巨大壓力下依然保持冷靜、理智與自制力，內心澄明穩定。", aliases: ["櫻桃李", "櫻桃李花精"] },
+      7:  { group: "對當下缺乏興趣", positive: "敏銳覺察生活經驗，從過往中真正學習與成長，不再重蹈覆轍。", aliases: ["栗樹芽孢", "栗樹芽苞花精"] },
+      8:  { group: "過度關心他人", positive: "給予無條件、不求回報且尊重界線的愛，讓彼此都能自由成長。", aliases: ["菊苣花精"] },
+      9:  { group: "對當下缺乏興趣", positive: "將豐富的想像力落實於當下，專注清明、腳踏實地創造生活。", aliases: ["鐵線蓮花精"] },
+      10: { group: "沮喪與絕望", positive: "接納自己與環境的不完美，恢復身心清爽潔淨的平衡感。", aliases: ["野酸蘋果", "酸蘋果", "野生酸蘋果花精"] },
+      11: { group: "沮喪與絕望", positive: "重拾對自身能力的信心，從容分配責任與節奏，不再被壓力壓垮。", aliases: ["榆樹花精"] },
+      12: { group: "徬徨與不確定", positive: "面對挫折仍保持樂觀與毅力，相信困難終將過去並持續前進。", aliases: ["龍膽", "龍膽花", "龍膽根花精"] },
+      13: { group: "徬徨與不確定", positive: "重新燃起希望與正向信念，願意敞開心胸迎接轉機。", aliases: ["荊豆花精"] },
+      14: { group: "孤獨與疏離", positive: "學會安然獨處並真誠傾聽他人，與人建立雙向溫暖的連結。", aliases: ["石楠花精"] },
+      15: { group: "對外界過度敏感", positive: "敞開心胸、化解怨懟與猜忌，以寬容與善意待人處世。", aliases: ["冬青花精"] },
+      16: { group: "對當下缺乏興趣", positive: "珍惜過往回憶但不被束縛，帶著祝福全心活在當下。", aliases: ["忍冬花精"] },
+      17: { group: "徬徨與不確定", positive: "恢復清晰的精神活力與行動力，輕鬆迎接每日任務。", aliases: ["鵝耳櫪花精"] },
+      18: { group: "孤獨與疏離", positive: "在保持高效率的同時擁有耐心與從容，體諒並配合他人的步調。", aliases: ["鳳仙", "鳳仙花精"] },
+      19: { group: "沮喪與絕望", positive: "相信自身潛能與價值，勇敢嘗試新事物，不再因怕失敗而退縮。", aliases: ["落葉松花精"] },
+      20: { group: "恐懼與害怕", positive: "以平靜與勇氣面對日常生活中具體的恐懼，不再過度擔憂退縮。", aliases: ["構酸醬", "溝酸醬", "猿面花", "构酸醬花精"] },
+      21: { group: "對當下缺乏興趣", positive: "撥開莫名的陰霾與低落，重現內在的明朗、喜悅與穩定。", aliases: ["芥末花精", "野芥末"] },
+      22: { group: "沮喪與絕望", positive: "在堅毅負責的同時懂得適時休息與求助，展現柔韌的持久力。", aliases: ["橡樹花精"] },
+      23: { group: "對當下缺乏興趣", positive: "深層休養並重新補足身心能量，恢復元氣與生命活力。", aliases: ["橄欖花精"] },
+      24: { group: "沮喪與絕望", positive: "放下不必要的罪惡感與過度自責，以客觀、仁慈的態度對待自己。", aliases: ["松樹花精"] },
+      25: { group: "恐懼與害怕", positive: "以平靜信任的心祝福摯愛的人，不再因過度牽掛而焦慮緊繃。", aliases: ["紅栗", "紅栗花", "紅栗子花精"] },
+      26: { group: "恐懼與害怕", positive: "在突發危機與驚嚇中迅速回神，展現臨危不亂的勇氣與鎮定。", aliases: ["岩薔薇花精"] },
+      27: { group: "過度關心他人", positive: "在維持理想的同時保有彈性與寬容，懂得享受生活並善待自己。", aliases: ["岩清水花精"] },
+      28: { group: "徬徨與不確定", positive: "恢復內在平衡與決斷力，能冷靜果斷地做出選擇。", aliases: ["線球草花精"] },
+      29: { group: "沮喪與絕望", positive: "溫柔撫平身心創傷與震撼，帶來深層的安慰、修復與平靜。", aliases: ["聖星百合", "伯利恆之星", "聖星白合花精"] },
+      30: { group: "沮喪與絕望", positive: "在看似無路可走的煎熬中看見曙光，重獲內在力量與轉機。", aliases: ["甜栗", "甜栗花", "甜西洋栗花精"] },
+      31: { group: "過度關心他人", positive: "將熱情轉化為溫和的啟發與影響力，懂得放鬆身心、尊重他人步調。", aliases: ["馬鞭草花精"] },
+      32: { group: "過度關心他人", positive: "成為寬厚而具啟發性的領導者，以尊重與引導代替控制與強勢。", aliases: ["葡萄樹花精"] },
+      33: { group: "對外界過度敏感", positive: "在人生與環境轉變期穩住自我，不受外界雜音干擾、順暢適應新階段。", aliases: ["胡桃花精"] },
+      34: { group: "孤獨與疏離", positive: "在保有獨立優雅的同時敞開心扉，享受與人溫暖交流與分享。", aliases: ["水堇花精"] },
+      35: { group: "對當下缺乏興趣", positive: "讓反覆打轉的思緒平靜下來，恢復頭腦清明與安穩睡眠。", aliases: ["白栗", "白栗花精"] },
+      36: { group: "徬徨與不確定", positive: "釐清真正的人生方向與熱情所在，將才華投入有意義的目標。", aliases: ["野燕麥花精"] },
+      37: { group: "對當下缺乏興趣", positive: "重燃對生活的熱情、好奇心與主動性，積極創造改變。", aliases: ["野玫瑰花精"] },
+      38: { group: "沮喪與絕望", positive: "釋放委屈與怨懟，重拾寬恕與正向態度，主動掌握自己的人生。", aliases: ["柳樹花精"] }
+    };
+
+    function matchBachFlowersByName(query) {
+      const raw = (query || '').trim();
+      if (!raw) return [];
+      const qLower = raw.toLowerCase();
+      const numMatch = raw.match(/^#(\d{1,2})$/);
+      if (numMatch) {
+        const idNum = parseInt(numMatch[1], 10);
+        const byId = BACH_FLOWERS.filter(f => f.id === idNum);
+        if (byId.length > 0) return byId;
+      }
+
+      const exact = BACH_FLOWERS.filter(f => {
+        const detail = BACH_FLOWER_DETAILS[f.id] || { aliases: [] };
+        if (f.en.toLowerCase() === qLower || f.zh === raw) return true;
+        return (detail.aliases || []).some(a => a.toLowerCase() === qLower || a === raw);
+      });
+      if (exact.length > 0) return exact;
+
+      const isAscii = /^[a-z0-9\s\-]+$/i.test(raw);
+      if ((isAscii && raw.length < 3) || (!isAscii && raw.length < 2)) return [];
+
+      return BACH_FLOWERS.filter(f => {
+        const detail = BACH_FLOWER_DETAILS[f.id] || { aliases: [] };
+        if (f.en.toLowerCase().includes(qLower) || f.zh.includes(raw)) return true;
+        return (detail.aliases || []).some(a => a.toLowerCase().includes(qLower) || a.includes(raw));
+      });
+    }
 
     // =========================================================================
     // 2. CLASSIC MATERIA MEDICA REMEDIES DATABASE (S.R. Phatak & Classic)
@@ -4682,6 +4755,16 @@ renderResponsiveStart();
         r.en.toLowerCase() === qLower ||
         r.zh === query
       );
+
+      // 若非順勢藥典精準名稱，優先偵測是否為 38 種巴赫花精名稱（中／英文或別名）
+      if (exactMatches.length === 0) {
+        const bachMatches = matchBachFlowersByName(query);
+        if (bachMatches.length > 0) {
+          renderDirectBachResults(bachMatches, "英國 Bach Centre 38 種原創花精資料庫");
+          return;
+        }
+      }
+
       const matches = exactMatches.length > 0 ? exactMatches : pool.filter(r =>
         r.en.toLowerCase().includes(qLower) ||
         r.zh.includes(query) ||
@@ -4935,6 +5018,16 @@ renderResponsiveStart();
       if (!query) {
         showToast("請輸入欲查詢的順勢藥名！", true);
         return;
+      }
+
+      const qLower = query.toLowerCase();
+      const isExactHomeo = getPrihomeKGPool().some(r => r.en.toLowerCase() === qLower || r.zh === query);
+      if (!isExactHomeo) {
+        const bachMatches = matchBachFlowersByName(query);
+        if (bachMatches.length > 0) {
+          renderDirectBachResults(bachMatches, "英國 Bach Centre 38 種原創花精資料庫");
+          return;
+        }
       }
 
       const btn = document.getElementById('btn-ai-remedy');
@@ -5906,6 +5999,94 @@ renderResponsiveStart();
       "Ferrum phosphoricum": "**受寒或吹冷風引發之初期發炎**、**流汗受壓抑**、局部外傷或過度用力。",
       "Kalium bichromicum": "受濕冷、飲用啤酒。"
     };
+
+
+    function renderDirectBachResults(flowers, sourceLabel) {
+      const container = document.getElementById('results-container');
+      container.classList.remove('hidden');
+
+      const cardsHtml = flowers.map(f => {
+        const detail = BACH_FLOWER_DETAILS[f.id] || { group: '巴赫花精情緒平衡', positive: '' };
+        const kwHtml = (f.keywords || []).map(k =>
+          `<span class="text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">${escapeHtml(k)}</span>`
+        ).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border border-amber-300 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-sage-900 to-sage-800 text-linen-50 flex flex-wrap items-center justify-between gap-3 border-b-2 border-amber-500">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 text-lg shrink-0">
+                  <i class="fa-solid fa-seedling"></i>
+                </div>
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold block">Bach Flower Remedies 英國巴赫花精</span>
+                  <div class="flex flex-wrap items-center gap-2.5 mt-0.5">
+                    <h3 class="text-xl sm:text-2xl">
+                      <span class="text-amber-300 font-mono font-bold mr-1">#${f.id}</span><strong class="font-bold font-mono text-amber-200">${escapeHtml(f.en)}</strong> <span class="font-semibold text-white">+(${escapeHtml(f.zh)})</span>
+                    </h3>
+                    <button type="button" data-en="${escapeHtml(f.en)}" data-zh="${escapeHtml(f.zh)}" onclick="speakRemedyName(this.dataset.en, this.dataset.zh)"
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-700 hover:bg-amber-600 text-linen-50 border border-sage-500 hover:border-amber-400 text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
+                      title="念出花精名稱（英文與中文名稱）">
+                      <i class="fa-solid fa-volume-high"></i>
+                      <span>念出花名</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-sage-700 text-amber-200 border border-sage-600">
+                  <i class="fa-solid fa-layer-group mr-1"></i>${escapeHtml(detail.group)}群組
+                </span>
+                <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-sage-950 shadow-xs flex items-center gap-1.5">
+                  <i class="fa-solid fa-pills"></i>建議用量：每次吃 3 粒糖球
+                </span>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4 text-sm leading-relaxed text-sage-800">
+              <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+                <div class="text-xs font-bold text-amber-800 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                  <i class="fa-solid fa-heart-crack text-amber-600"></i>
+                  <span>情緒失衡狀態（何時需要它）</span>
+                </div>
+                <p class="text-sage-900">${escapeHtml(f.desc)}</p>
+              </div>
+
+              ${detail.positive ? `
+              <div class="bg-sage-50 border border-sage-200 rounded-xl p-4">
+                <div class="text-xs font-bold text-sage-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                  <i class="fa-solid fa-sun text-amber-600"></i>
+                  <span>正向轉化潛能（平衡後的內在力量）</span>
+                </div>
+                <p class="text-sage-900">${escapeHtml(detail.positive)}</p>
+              </div>` : ''}
+
+              <div class="pt-1 flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-sage-600 mr-1"><i class="fa-solid fa-tags text-amber-600 mr-1"></i>對應情緒關鍵字：</span>
+                ${kwHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-amber-700 uppercase tracking-wider">${escapeHtml(sourceLabel)}</span>
+            <h2 class="font-serif text-lg sm:text-xl font-bold text-sage-900">巴赫花精典籍查詢結果（共 ${flowers.length} 筆）</h2>
+          </div>
+          <span class="text-xs bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded-lg font-medium">
+            自動偵測為巴赫花精名稱・專屬花精檢視模式
+          </span>
+        </div>
+        <div class="space-y-5">
+          ${cardsHtml}
+        </div>
+      `;
+
+      container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
     function renderDirectRemedyResults(remedies, sourceLabel) {
       const container = document.getElementById('results-container');
