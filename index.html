@@ -690,7 +690,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.82</span>
+        <span>Version 1.83</span>
       </div>
     </div>
   </footer>
@@ -6000,6 +6000,82 @@ renderResponsiveStart();
     };
 
 
+    // =========================================================================
+    // 2D. CLASSICAL POLYCHREST REMEDIES LIST (古典順勢療法多效核心大藥)
+    // =========================================================================
+    const POLYCHREST_NAMES = new Set([
+      "aconitum napellus", "aconite", "aconitum",
+      "alumina",
+      "antimonium crudum", "antimonium tartaricum",
+      "apis mellifica", "apis",
+      "argentum nitricum",
+      "arnica montana", "arnica",
+      "arsenicum album", "arsenicum",
+      "aurum metallicum", "aurum",
+      "baryta carbonica",
+      "belladonna",
+      "bryonia alba", "bryonia",
+      "calcarea carbonica", "calcarea carb",
+      "calcarea fluorica",
+      "calcarea phosphorica",
+      "cantharis vesicatoria", "cantharis",
+      "carbo vegetabilis", "carbo veg",
+      "causticum",
+      "chamomilla",
+      "cinchona (china rubra)", "cinchona officinalis", "china officinalis", "china rubra", "china",
+      "conium maculatum", "conium",
+      "cuprum metallicum",
+      "dulcamara",
+      "ferrum metallicum", "ferrum phosphoricum",
+      "gelsemium", "gelsemium sempervirens",
+      "graphites",
+      "hepar sulphuris calcareum", "hepar sulphuris", "hepar sulphur", "hepar sulph",
+      "hyoscyamus niger", "hyoscyamus",
+      "ignatia amara", "ignatia",
+      "iodum",
+      "ipeca", "ipecacuanha",
+      "kalium bichromicum", "kali bichromicum",
+      "kalium carbonicum", "kali carbonicum",
+      "kali phosphoricum", "kalium phosphoricum",
+      "lachesis muta", "lachesis mutus", "lachesis",
+      "luesinum", "syphilinum",
+      "lycopodium clavatum", "lycopodium",
+      "magnesia carbonica", "magnesia muriatica", "magnesia phosphorica",
+      "medorrhinum",
+      "mercurius solubilis", "mercurius vivus", "mercurius",
+      "natrum carbonicum",
+      "natrum muriaticum",
+      "natrum sulfuricum", "natrum sulphuricum",
+      "nitricum acidum",
+      "nux vomica",
+      "opium",
+      "petroleum",
+      "phosphoricum acidum",
+      "phosphorus",
+      "platina", "platinum metallicum",
+      "plumbum metallicum",
+      "psorinum",
+      "pulsatilla", "pulsatilla nigricans", "pulsatilla pratensis",
+      "rhus toxicodendron", "rhus tox",
+      "sepia", "sepia officinalis",
+      "silicea", "silicea terra", "silica",
+      "staphysagria", "staphisagria",
+      "stramonium",
+      "sulphur", "sulfur",
+      "thuja occidentalis", "thuja",
+      "tuberculinum", "tuberculinum bovinum",
+      "veratrum album",
+      "zincum metallicum"
+    ]);
+
+    function isPolychrestRemedy(enName) {
+      if (!enName) return false;
+      const norm = String(enName).trim().toLowerCase().replace(/\s+/g, ' ');
+      if (POLYCHREST_NAMES.has(norm)) return true;
+      const base = norm.replace(/\s*\([^)]*\)/g, '').trim();
+      return POLYCHREST_NAMES.has(base);
+    }
+
     function renderDirectBachResults(flowers, sourceLabel) {
       const container = document.getElementById('results-container');
       container.classList.remove('hidden');
@@ -6021,7 +6097,7 @@ renderResponsiveStart();
                   <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold block">Bach Flower Remedies 英國巴赫花精</span>
                   <div class="flex flex-wrap items-center gap-2.5 mt-0.5">
                     <h3 class="text-xl sm:text-2xl">
-                      <span class="text-amber-300 font-mono font-bold mr-1">#${f.id}</span><strong class="font-bold font-mono text-amber-200">${escapeHtml(f.en)}</strong> <span class="font-semibold text-white">+(${escapeHtml(f.zh)})</span>
+                      <span class="text-amber-300 font-mono font-bold mr-1">#${f.id}</span><strong class="font-bold font-mono text-amber-200">${escapeHtml(f.en)}</strong> <span class="font-semibold text-white">(${escapeHtml(f.zh)})</span>
                     </h3>
                     <button type="button" data-en="${escapeHtml(f.en)}" data-zh="${escapeHtml(f.zh)}" onclick="speakRemedyName(this.dataset.en, this.dataset.zh)"
                       class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-700 hover:bg-amber-600 text-linen-50 border border-sage-500 hover:border-amber-400 text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
@@ -6092,16 +6168,20 @@ renderResponsiveStart();
       container.classList.remove('hidden');
 
       // Note: Per strict rules, direct remedy lookup MUST NOT display Bach Flower Remedies.
-      const cardsHtml = remedies.map(rem => `
+      const cardsHtml = remedies.map(rem => {
+        const polychrestBadge = isPolychrestRemedy(rem.en)
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/60 text-xs font-bold font-mono tracking-wide" title="古典順勢療法多效核心大藥（作用範圍廣泛、涵蓋身心與體質層面）"><i class="fa-solid fa-crown text-[10px]"></i><span>Polychrest</span></span>`
+          : '';
+        return `
         <article class="bg-white rounded-2xl border border-linen-300 shadow-sm overflow-hidden">
           <div class="px-5 py-4 bg-sage-800 text-linen-50 flex flex-wrap items-center justify-between gap-3">
             <div>
               <span class="text-[11px] uppercase tracking-wider text-sage-300 block">Materia Medica 順勢藥典</span>
-              <!-- STRICT FORMAT: **Bold English** +(中文藥名) -->
               <div class="flex flex-wrap items-center gap-2.5 mt-0.5">
                 <h3 class="text-xl sm:text-2xl">
-                  <strong class="font-bold font-mono text-amber-200">${escapeHtml(rem.en)}</strong> <span class="font-semibold text-white">+(${escapeHtml(rem.zh)})</span>
+                  <strong class="font-bold font-mono text-amber-200">${escapeHtml(rem.en)}</strong> <span class="font-semibold text-white">(${escapeHtml(rem.zh)})</span>
                 </h3>
+                ${polychrestBadge}
                 <button type="button" data-en="${escapeHtml(rem.en)}" data-zh="${escapeHtml(rem.zh)}" onclick="speakRemedyName(this.dataset.en, this.dataset.zh)"
                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-700 hover:bg-amber-600 text-linen-50 border border-sage-500 hover:border-amber-400 text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
                   title="念出藥物名稱（拉丁／英文學名與中文藥名）">
@@ -6189,7 +6269,8 @@ renderResponsiveStart();
             </div>
           </div>
         </article>
-      `).join('');
+      `;
+      }).join('');
 
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-sage-700">
