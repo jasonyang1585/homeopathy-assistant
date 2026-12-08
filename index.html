@@ -690,7 +690,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.83</span>
+        <span>Version 1.85</span>
       </div>
     </div>
   </footer>
@@ -5309,6 +5309,7 @@ renderResponsiveStart();
 
       window._lastReportData = {
         type: 'symptom',
+        isAI,
         sourceLabel,
         diseaseNature,
         nowStr: _reportTime,
@@ -5638,7 +5639,7 @@ renderResponsiveStart();
 
           <!-- Section 2: Ranked Remedies -->
           <div style="margin-bottom:10px;">
-            <div style="font-size:13px; font-weight:700; color:#000000; border-left:4px solid #111111; padding-left:8px; margin-bottom:8px;">二、順勢療方辨證配對結果（依匹配程度由高至低排列）</div>
+            <div style="font-size:13px; font-weight:700; color:#000000; border-left:4px solid #111111; padding-left:8px; margin-bottom:8px;">二、${(data.isAI || (data.sourceLabel || '').includes('AI')) ? 'AI深度' : ''}順勢療方辨證配對結果（依匹配程度由高至低排列）</div>
             ${remedyBlocks}
           </div>
 
@@ -5761,7 +5762,7 @@ renderResponsiveStart();
           </div>
 
           <div>
-            <div style="font-size:13px; font-weight:700; color:#000000; border-left:4px solid #111111; padding-left:8px; margin-bottom:8px;">二、圖譜候選藥物排序（★ 為藥典黑體字高鑑別節點）</div>
+            <div style="font-size:13px; font-weight:700; color:#000000; border-left:4px solid #111111; padding-left:8px; margin-bottom:8px;">二、PrihomeKG圖譜候選藥物排序（★ 為藥典黑體字高鑑別節點）</div>
             ${cards}
           </div>
 
