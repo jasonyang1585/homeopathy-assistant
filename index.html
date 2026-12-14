@@ -695,7 +695,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.89</span>
+        <span>Version 1.90</span>
       </div>
     </div>
   </footer>
@@ -943,6 +943,138 @@
         return `https://www.youtube.com/watch?v=${vid}&list=${BACH_YT_PLAYLIST_ID}`;
       }
       return `https://www.youtube.com/playlist?list=${BACH_YT_PLAYLIST_ID}`;
+    }
+
+
+    // =========================================================================
+    // 1D. CONSTITUTIONAL REMEDY YOUTUBE VIDEO MAPPING (24+11種潛在人格體質 Playlist)
+    // =========================================================================
+    const CONSTITUTIONAL_YT_PLAYLIST_ID = "PLRN41pVY48M-ba4m4gbDpQR4UUOJm1BaK";
+    const CONSTITUTIONAL_YT_VIDEO_IDS = {
+      // 1. Arsenicum album 白砷
+      "arsenicum album": "19XT2Me0h28",
+      "arsenicum": "19XT2Me0h28",
+      // 2. Aurum metallicum 金
+      "aurum metallicum": "I3SQG4KDqGM",
+      "aurum": "I3SQG4KDqGM",
+      // 3. Aviaire 禽鳥
+      "aviaire": "f3SX_B0rU3M",
+      // 4. Calcarea carbonica 碳酸鈣
+      "calcarea carbonica": "ouOnmFHotjA",
+      "calcarea carb": "ouOnmFHotjA",
+      // 5. Calcarea phosphorica 磷酸鈣
+      "calcarea phosphorica": "1bWKkvevb98",
+      "calcarea phos": "1bWKkvevb98",
+      // 6. Carbo vegetabilis 植物木炭
+      "carbo vegetabilis": "b8nR-xe1xkY",
+      "carbo veg": "b8nR-xe1xkY",
+      // 7. Causticum 苛性鈉
+      "causticum": "phmmlaX0-a8",
+      // 8. Graphites 石墨
+      "graphites": "RpPx_5DKHkU",
+      // 9. Ignatia amara 呂宋果
+      "ignatia amara": "d7Xzw_tG7Vw",
+      "ignatia": "d7Xzw_tG7Vw",
+      // 10. Kalium carbonicum 碳酸鉀
+      "kalium carbonicum": "-ISV-kOKIRc",
+      "kali carbonicum": "-ISV-kOKIRc",
+      "kali carb": "-ISV-kOKIRc",
+      // 11. Lachesis muta 南美毒蛇
+      "lachesis muta": "vaY6OKF7R6M",
+      "lachesis mutus": "vaY6OKF7R6M",
+      "lachesis": "vaY6OKF7R6M",
+      // 12. Lycopodium clavatum 石松
+      "lycopodium clavatum": "7EB0f_VUyBQ",
+      "lycopodium": "7EB0f_VUyBQ",
+      // 13. Medorrhinum 梅多林
+      "medorrhinum": "MV1Ci4xIIWs",
+      // 14. Natrum muriaticum 海鹽
+      "natrum muriaticum": "t6WkXrQrn0k",
+      "natrum mur": "t6WkXrQrn0k",
+      // 15. Natrum sulfuricum 硫酸鈉
+      "natrum sulfuricum": "3-GYm5p3-ks",
+      "natrum sulphuricum": "3-GYm5p3-ks",
+      "natrum sulph": "3-GYm5p3-ks",
+      "natrum sulf": "3-GYm5p3-ks",
+      // 16. Nitricum acidum 硝酸
+      "nitricum acidum": "aDhoq0YWX9o",
+      "nitric acid": "aDhoq0YWX9o",
+      // 17. Nux vomica 馬錢子
+      "nux vomica": "acMEgLoHC_w",
+      // 18. Phosphorus 磷
+      "phosphorus": "FeOjVGK6dz8",
+      // 19. Pulsatilla 白頭翁
+      "pulsatilla": "LH8rNTg57N8",
+      "pulsatilla nigricans": "LH8rNTg57N8",
+      "pulsatilla pratensis": "LH8rNTg57N8",
+      // 20. Sepia 墨魚汁
+      "sepia": "4VzQodKi438",
+      "sepia officinalis": "4VzQodKi438",
+      // 21. Silicea 矽石
+      "silicea": "3pQJ5oawnYw",
+      "silicea terra": "3pQJ5oawnYw",
+      "silica": "3pQJ5oawnYw",
+      // 22. Sulphur 硫磺
+      "sulphur": "vexWqPJInYg",
+      "sulfur": "vexWqPJInYg",
+      // 23. Thuja occidentalis 側柏
+      "thuja occidentalis": "1RU5EMyDFhk",
+      "thuja": "1RU5EMyDFhk",
+      // 24. Tuberculinum 結核菌素
+      "tuberculinum": "ARPycA9Bt18",
+      "tuberculinum bovinum": "ARPycA9Bt18",
+      // 25. Argentum nitricum 硝酸銀
+      "argentum nitricum": "MWCjKAwbolM",
+      "argentum nit": "MWCjKAwbolM",
+      // 26. Baryta carbonica 碳酸鋇
+      "baryta carbonica": "bKz-wzRyUrI",
+      "baryta carb": "bKz-wzRyUrI",
+      // 27. Fluoricum acidum 氫氟酸
+      "fluoricum acidum": "03mzAK7p1ZI",
+      "fluoric acid": "03mzAK7p1ZI",
+      // 28. Gelsemium 黃素馨
+      "gelsemium": "I0KaHR9Uc7o",
+      "gelsemium sempervirens": "I0KaHR9Uc7o",
+      // 29. Hepar sulphuris calcareum 硫肝
+      "hepar sulphuris calcareum": "UxrOObCFoCM",
+      "hepar sulfuris calcareum": "UxrOObCFoCM",
+      "hepar sulphuris": "UxrOObCFoCM",
+      "hepar sulfuris": "UxrOObCFoCM",
+      "hepar sulphur": "UxrOObCFoCM",
+      "hepar sulfur": "UxrOObCFoCM",
+      "hepar sulph": "UxrOObCFoCM",
+      // 30. Kalium phosphoricum 磷酸鉀
+      "kalium phosphoricum": "-E0NLhtrCWM",
+      "kali phosphoricum": "-E0NLhtrCWM",
+      "kali phos": "-E0NLhtrCWM",
+      // 31. Magnesia muriatica 氯化鎂
+      "magnesia muriatica": "AfOTl7JOzAI",
+      "magnesia mur": "AfOTl7JOzAI",
+      // 32. Natrum carbonicum 碳酸鈉
+      "natrum carbonicum": "6vuexxCQnNk",
+      "natrum carb": "6vuexxCQnNk",
+      // 33. Platina 白金
+      "platina": "0-xurMDx1as",
+      "platinum": "0-xurMDx1as",
+      "platinum metallicum": "0-xurMDx1as",
+      // 34. Psorinum 疥癬素
+      "psorinum": "s-ctt0h9iZQ",
+      // 35. Staphysagria 飛燕草
+      "staphysagria": "rf7WmjXoOUI",
+      "staphisagria": "rf7WmjXoOUI"
+    };
+
+    function getConstitutionalYoutubeUrl(enName) {
+      if (!enName) return "";
+      const norm = String(enName)
+        .replace(/\(.*?\)/g, " ")
+        .replace(/[^a-zA-Z\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+      const vid = CONSTITUTIONAL_YT_VIDEO_IDS[norm];
+      if (!vid) return "";
+      return `https://www.youtube.com/watch?v=${vid}&list=${CONSTITUTIONAL_YT_PLAYLIST_ID}`;
     }
 
     function matchBachFlowersByName(query) {
@@ -4523,7 +4655,8 @@ renderResponsiveStart();
           exactTriples,
           crossHits,
           contradictions,
-          crmBonusInfo
+          crmBonusInfo,
+          isConstitutional: isChronicConstitutionalKG
         };
       }).filter(r => r.score > 0 && (r.exactTriples.length > 0 || r.crossHits.length > 0))
         .sort((a, b) => b.score - a.score || b.exactTriples.length - a.exactTriples.length);
@@ -4586,10 +4719,19 @@ renderResponsiveStart();
             return `
               <article class="bg-white border border-linen-300 rounded-2xl shadow-sm overflow-hidden">
                 <div class="bg-gradient-to-r from-red-700 to-red-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5">
+                  <div class="flex flex-wrap items-center gap-2.5">
                     <span class="w-7 h-7 rounded-full bg-white/20 text-white font-bold text-sm flex items-center justify-center">#${idx + 1}</span>
-                    <div>
+                    <div class="flex flex-wrap items-center gap-2">
                       <h3 class="font-serif text-lg font-bold">${item.remedy.en} <span class="text-red-100 text-sm font-sans font-medium ml-1">${item.remedy.zh}</span></h3>
+                      ${item.isConstitutional ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">體質療方</span>' : ''}
+                      ${(item.isConstitutional && getConstitutionalYoutubeUrl(item.remedy.en))
+                        ? `<a href="${getConstitutionalYoutubeUrl(item.remedy.en)}" target="_blank" rel="noopener noreferrer"
+                            class="no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-red-50 text-red-700 border border-white/80 text-xs font-bold shadow-xs transition active:scale-95"
+                            title="另開視窗播放此體質療方的 YouTube 說明影片">
+                            <i class="fa-brands fa-youtube text-sm text-red-600"></i>
+                            <span>觀看說明影片</span>
+                          </a>`
+                        : ''}
                     </div>
                   </div>
                   <div class="flex items-center gap-2">
@@ -5201,6 +5343,15 @@ renderResponsiveStart();
         const badgeColor = rule.category === "體質療方"
           ? "bg-amber-100 text-amber-800 border-amber-300"
           : "bg-sage-100 text-sage-800 border-sage-300";
+        const constYtUrl = rule.category === "體質療方" ? getConstitutionalYoutubeUrl(rem.en) : "";
+        const constYtBtnHtml = constYtUrl
+          ? `<a href="${constYtUrl}" target="_blank" rel="noopener noreferrer"
+                class="no-print inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white border border-red-400/60 text-xs font-bold shadow-xs transition active:scale-95"
+                title="另開視窗播放此體質療方的 YouTube 說明影片">
+                <i class="fa-brands fa-youtube text-sm"></i>
+                <span>觀看說明影片</span>
+              </a>`
+          : "";
 
         const tagsHtml = (rem.matchedTags && rem.matchedTags.length > 0)
           ? rem.matchedTags.map(t => t.startsWith('★')
@@ -5224,6 +5375,7 @@ renderResponsiveStart();
                 <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badgeColor}">
                   ${rule.category}
                 </span>
+                ${constYtBtnHtml}
               </div>
 
               <!-- Match Percentage -->
