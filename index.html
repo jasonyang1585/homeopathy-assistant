@@ -695,7 +695,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.92</span>
+        <span>Version 1.93</span>
       </div>
     </div>
   </footer>
@@ -4771,6 +4771,11 @@ renderResponsiveStart();
               <p class="text-xs text-sage-600 mt-1">依據 8 項知識圖譜面向「關係邊 × 規範化概念節點 × IDF 稀缺權重 × 模態衝突扣分」計算排序（★ 為藥典黑體字高鑑別節點）</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 no-print">
+              <button type="button" onclick="exportSummaryToTXT()"
+                class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5"
+                title="將目前 7／8 大面向評估摘要另存為純文字 TXT 檔（日後可直接貼回系統還原）">
+                <i class="fa-solid fa-file-lines"></i> 摘要存TXT檔
+              </button>
               <button type="button" onclick="exportReportToPDF(this, 'PrihomeKG知識圖譜報告')"
                 class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
                 <i class="fa-solid fa-file-pdf"></i> 存成 PDF 檔
@@ -5779,9 +5784,12 @@ ${replyText}`;
             </h2>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            <span class="text-xs bg-sage-100 text-sage-800 px-3 py-1.5 rounded-lg font-medium">
-              已依匹配程度由高至低排列
-            </span>
+            <button type="button" onclick="exportSummaryToTXT()"
+              class="no-print px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5"
+              title="將目前 7／8 大面向評估摘要另存為純文字 TXT 檔（日後可直接貼回系統還原）">
+              <i class="fa-solid fa-file-lines"></i>
+              <span>摘要存TXT檔</span>
+            </button>
             <button type="button" onclick="exportReportToPDF(this)"
               class="no-print px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
               <i class="fa-solid fa-file-pdf"></i>
@@ -5877,6 +5885,56 @@ ${replyText}`;
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function exportSummaryToTXT() {
+      const inputs = getFormInputs();
+      const data = window._lastReportData || {};
+      const nature = data.diseaseNature || diseaseNature || 'acute';
+      const isChronic = nature === 'chronic';
+      const dimTotal = isChronic ? 8 : 7;
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const nowStr = data.nowStr || `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+
+      const valOrEmpty = (v) => (v && String(v).trim()) ? String(v).trim() : '未提供';
+      const lines = [
+        `順勢個案摘要（${dimTotal}大面向）：`,
+        `評估時間：${nowStr}`,
+        `比對類型：【${isChronic ? '慢性／反覆' : '急性'}】`,
+        ``,
+        `1. 病因與誘發因素：【${valOrEmpty(inputs.cause)}】`,
+        `2. 主要症狀：【${valOrEmpty(inputs.symptom)}】`,
+        `3. 自己感覺 (Sensation)：【${valOrEmpty(inputs.sensation)}】`,
+        `4. 惡化與好轉因子 (Modality)：【${valOrEmpty(inputs.modality)}】`,
+        `5. 伴隨症狀 (Concomitants)：【${valOrEmpty(inputs.concomitant)}】`,
+        `6. 情緒與行為 (Mind)：【${valOrEmpty(inputs.emotion)}】`,
+        `7. 對什麼較敏感：【${valOrEmpty(inputs.sensitive)}】`
+      ];
+
+      if (isChronic) {
+        const crmVal = valOrEmpty(inputs.crm);
+        const crmRes = (inputs.crm && typeof classifyCRM === 'function') ? classifyCRM(inputs.crm) : { modes: [] };
+        const crmModeStr = crmRes.modes && crmRes.modes.length > 0
+          ? `（系統判定：${crmRes.modes.map(m => m.name).join('、')}）`
+          : '';
+        lines.push(`8. CRM 慢性反應模式：【${crmVal}】${crmModeStr}`);
+      }
+
+      const content = '\uFEFF' + lines.join('\r\n') + '\r\n';
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `順勢評估摘要_${stamp}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      showToast(`已將 ${dimTotal} 大面向評估摘要存成 TXT 檔！`);
     }
 
     function printReport() {
