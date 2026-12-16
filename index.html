@@ -695,7 +695,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.93</span>
+        <span>Version 1.94</span>
       </div>
     </div>
   </footer>
@@ -3163,6 +3163,8 @@
   .result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
   .prihomekg-send{background:#C34F32;color:#FFF}
   .prihomekg-send:hover{background:#A63E25}
+  .save-txt-btn{background:#A87121;color:#FFF}
+  .save-txt-btn:hover{background:#855617}
   .toast{position:fixed;right:18px;bottom:18px;background:#24312C;color:white;padding:11px 14px;border-radius:12px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
   .toast.show{opacity:1;transform:translateY(0)}
   @media(max-width:700px){header{flex-direction:column}.header-tools{width:100%;justify-content:space-between}.grid{grid-template-columns:1fr}.actions{flex-wrap:wrap}.actions button{flex:1}}
@@ -3908,6 +3910,7 @@ function renderResult(){
     <div class="result-actions">
       <button class="prihomekg-send" onclick="sendToAIImport()">貼入AI比對</button>
       <button class="primary" onclick="copyPrompt()">複製查詢文字</button>
+      <button class="save-txt-btn" onclick="downloadSummaryTxt()">摘要存TXT檔</button>
       <button class="secondary" onclick="editFromStart()">回到第一題修改</button>
       <button class="ghost clear-all-btn" onclick="resetAll()">清除全部資料</button>
     </div>
@@ -3927,6 +3930,30 @@ async function copyPrompt(){
   const toast=document.getElementById('toast');
   toast.textContent=copied?'已複製':'無法自動複製，請選取上方文字後手動複製';
   toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2500);
+}
+function downloadSummaryTxt(){
+  const text = makePrompt();
+  const now = new Date();
+  const pad = function(n){ return String(n).padStart(2, '0'); };
+  const stamp = '' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '_' + pad(now.getHours()) + pad(now.getMinutes());
+  const crlf = String.fromCharCode(13, 10);
+  const bom = String.fromCharCode(0xFEFF);
+  const content = bom + text.split(String.fromCharCode(13)).join('').split(String.fromCharCode(10)).join(crlf) + crlf;
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '順勢評估摘要_' + stamp + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  const toast = document.getElementById('toast');
+  if (toast) {
+    toast.textContent = '已將順勢個案摘要存成 TXT 檔';
+    toast.classList.add('show');
+    setTimeout(function(){ toast.classList.remove('show'); }, 2500);
+  }
 }
 function sendToAIImport(){
   const text = makePrompt();
