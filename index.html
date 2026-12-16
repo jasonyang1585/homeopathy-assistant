@@ -695,7 +695,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.91</span>
+        <span>Version 1.92</span>
       </div>
     </div>
   </footer>
@@ -5213,6 +5213,212 @@ renderResponsiveStart();
       }
     }
 
+    async function submitAIFollowUpReply() {
+      const replyEl = document.getElementById('ai-followup-reply');
+      const replyText = (replyEl?.value || '').trim();
+      if (!replyText) {
+        showToast("請先在對話框中填入針對上方追問的回覆內容！", true);
+        if (replyEl) replyEl.focus();
+        return;
+      }
+
+      const btn = document.getElementById('btn-ai-followup-submit');
+      const originalHtml = btn ? btn.innerHTML : '';
+      const dimTotal = diseaseNature === 'chronic' ? 8 : 7;
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>正在併入 ${dimTotal} 大面向並重新辨證...</span>`;
+      }
+
+      const inputs = getFormInputs();
+      const prevQuestions = Array.isArray(window._lastAIFollowUps) ? window._lastAIFollowUps : [];
+      const aiCrmRes = diseaseNature === 'chronic' ? classifyCRM(inputs.crm) : { modes: [] };
+      const aiCrmBlock = (diseaseNature === 'chronic')
+        ? `\n8. CRM 慢性反應模式：${inputs.crm || '未提供'}` + (aiCrmRes.modes.length > 0
+          ? `\n系統判定 CRM 分類：${aiCrmRes.modes.map(m => `${m.name}（核心候選療方：${m.core.join(', ')}${m.shared.length ? '；共同療方：' + m.shared.join(', ') : ''}）`).join('；')}\n【重要加權規則】上述 CRM 慢性反應模式僅在評估「慢性體質療方（categoryType = 體質療方）」時給予加權優先考量；若屬「症狀療方」則不得套用 CRM 加權。`
+          : '')
+        : '';
+
+      const systemPrompt = `你是一位精通 S.R. Phatak Concise Materia Medica、materiamedica.info 與英國 Bach Centre 38 種巴赫花精的順勢療法專家。
+使用者剛回覆了上一輪的「AI 辨證追問問題」。請你同時完成兩件事並嚴格輸出 JSON：
+【任務 A：合併更新 ${dimTotal} 大面向（mergedDimensions）】
+- 請完整保留使用者原本在各面向已填寫的資訊，絕不可遺漏或刪除原有內容。
+- 將「使用者對追問的補充回覆」精準歸類、濃縮成清楚的臨床描述，並以「；」銜接併入最對應的面向欄位（cause、symptom、sensation、modality、concomitant、emotion、sensitive${diseaseNature === 'chronic' ? '、crm' : ''}）。
+- 若某個面向原本為空且本次回覆也沒有對應內容，請回傳空字串 ""（不要寫「未提供」）。若某面向沒有新增內容，請原樣回傳原本文字。
+
+【任務 B：根據合併後的全新 ${dimTotal} 大面向重新進行順勢深度辨證】
+1. 除了療方英文名稱外，所有內容一律使用「繁體中文」。
+2. 療方請固定建議 5 種最匹配的順勢療方（前 5 名），依匹配度由高至低排列。
+3. Potency 只能從 "5CH", "9CH", "15CH", "30CH", "200CH", "200K" 中選擇。急性建議 "9CH" 或 "200K"；慢性建議 "30CH" 或 "200CH"。用量嚴格規則：凡屬「症狀療方」一律固定填寫「1 天 3 次，餐前使用」；凡屬「體質療方」一律固定填寫「1 天 1 次，或 1 周 1 次」。
+4. 若為慢性體質，請明確標註該療方屬於「症狀療方」或「體質療方」；若為急性症狀，全部標註為「症狀療方」。
+5. 從完整 38 種巴赫花精中選擇最符合情緒的一種（編號 1~38，英文名與繁體中文名）。
+6. 提供常規醫療建議（可能原因與生活起居衛教）。
+7. 療方的中文名稱（zh）必須嚴格使用台灣順勢療法標準繁體中文譯名（例如 Pulsatilla 為「白頭翁」、Nux vomica 為「馬錢子」、Aconitum napellus 為「烏頭」），嚴禁自行捏造別名、誤譯或加上多餘的括號備註。
+8. 辨證排序必須嚴格遵循哈尼曼《醫藝論》§153（SRP 原則：奇特、罕見、獨特）與 S.R. Phatak 藥典「黑體字／全大寫（Bold / CAPITALS）」高鑑別力權重，在 matchedTags 陣列中將最具鑑別力的關鍵特徵以「★ 」開頭標示。
+9. followUpQuestions 請根據合併後的最新資訊，僅列出若仍有必要進一步釐清的進階追問問題（2~4 題），勿重複問使用者已回答過的問題。`;
+
+      const userPrompt = `病程性質：${diseaseNature === 'acute' ? '急性 (Acute)' : '慢性 (Chronic)'}
+【原本的 ${dimTotal} 大面向資料】
+1. 病因 (cause)：${inputs.cause || '（空白）'}
+2. 主要症狀 (symptom)：${inputs.symptom || '（空白）'}
+3. 自己感覺 Sensation (sensation)：${inputs.sensation || '（空白）'}
+4. 惡化與好轉因子 Modality (modality)：${inputs.modality || '（空白）'}
+5. 伴隨症狀 (concomitant)：${inputs.concomitant || '（空白）'}
+6. 情緒與行為 (emotion)：${inputs.emotion || '（空白）'}
+7. 對什麼較敏感 (sensitive)：${inputs.sensitive || '（空白）'}${aiCrmBlock}
+
+【上一輪 AI 追問的問題】
+${prevQuestions.length > 0 ? prevQuestions.map((q, i) => `${i + 1}. ${q}`).join('\n') : '（無）'}
+
+【使用者本次針對追問的新回覆】
+${replyText}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              mergedDimensions: {
+                type: "OBJECT",
+                properties: {
+                  cause: { type: "STRING" },
+                  symptom: { type: "STRING" },
+                  sensation: { type: "STRING" },
+                  modality: { type: "STRING" },
+                  concomitant: { type: "STRING" },
+                  emotion: { type: "STRING" },
+                  sensitive: { type: "STRING" },
+                  crm: { type: "STRING" }
+                },
+                required: ["cause", "symptom", "sensation", "modality", "concomitant", "emotion", "sensitive", "crm"]
+              },
+              remedies: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    en: { type: "STRING" },
+                    zh: { type: "STRING" },
+                    matchPercent: { type: "INTEGER" },
+                    categoryType: { type: "STRING", description: "症狀療方 或 體質療方" },
+                    indications: { type: "STRING" },
+                    sensation: { type: "STRING" },
+                    modality: { type: "STRING" },
+                    potency: { type: "STRING", enum: ["5CH", "9CH", "15CH", "30CH", "200CH", "200K"] },
+                    dosage: { type: "STRING" },
+                    matchedTags: { type: "ARRAY", items: { type: "STRING" } }
+                  },
+                  required: ["en", "zh", "matchPercent", "categoryType", "indications", "sensation", "modality", "potency", "dosage", "matchedTags"]
+                }
+              },
+              bachFlower: {
+                type: "OBJECT",
+                properties: {
+                  id: { type: "INTEGER" },
+                  en: { type: "STRING" },
+                  zh: { type: "STRING" },
+                  desc: { type: "STRING" }
+                },
+                required: ["id", "en", "zh", "desc"]
+              },
+              medicalAdvice: {
+                type: "OBJECT",
+                properties: {
+                  causes: { type: "STRING" },
+                  lifestyle: { type: "ARRAY", items: { type: "STRING" } }
+                },
+                required: ["causes", "lifestyle"]
+              },
+              followUpQuestions: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              }
+            },
+            required: ["mergedDimensions", "remedies", "bachFlower", "medicalAdvice", "followUpQuestions"]
+          }
+        }
+      };
+
+      try {
+        const aiData = await fetchGeminiWithBackoff(payload);
+
+        // 將合併結果回寫至上方 7/8 大面向表單欄位（防止遺失原有資料）
+        const md = aiData.mergedDimensions || {};
+        const fieldMap = [
+          ['dim-cause', 'cause'],
+          ['dim-symptom', 'symptom'],
+          ['dim-sensation', 'sensation'],
+          ['dim-modality', 'modality'],
+          ['dim-concomitant', 'concomitant'],
+          ['dim-emotion', 'emotion'],
+          ['dim-sensitive', 'sensitive']
+        ];
+        if (diseaseNature === 'chronic') {
+          fieldMap.push(['dim-crm', 'crm']);
+        }
+        const cleanVal = (v) => {
+          const s = String(v || '').trim();
+          return (s === '未提供' || s === '（空白）' || s === '無') ? '' : s;
+        };
+        let anyMerged = false;
+        fieldMap.forEach(([elId, key]) => {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          const prevVal = inputs[key] || '';
+          const nextVal = cleanVal(md[key]);
+          if (nextVal && nextVal !== prevVal) {
+            el.value = nextVal;
+            anyMerged = true;
+          } else if (!prevVal && nextVal) {
+            el.value = nextVal;
+            anyMerged = true;
+          }
+        });
+        // 若 AI 未回寫任何欄位變化，保底附加到伴隨症狀欄位，確保新回覆一定被保留
+        if (!anyMerged) {
+          const fallbackEl = document.getElementById('dim-concomitant');
+          if (fallbackEl) {
+            fallbackEl.value = fallbackEl.value.trim()
+              ? `${fallbackEl.value.trim()}；追問補充：${replyText}`
+              : `追問補充：${replyText}`;
+          }
+        }
+        if (diseaseNature === 'chronic' && typeof updateCRMPreview === 'function') {
+          updateCRMPreview();
+        }
+
+        const updatedInputs = getFormInputs();
+        const updatedFilledCount = countFilledDimensions(updatedInputs);
+        const normalizedRemedies = Array.isArray(aiData.remedies) ? aiData.remedies.slice(0, 5).map(normalizeRemedyNames) : [];
+        const normalizedBach = normalizeBachFlowerName(aiData.bachFlower);
+
+        renderSymptomResults({
+          sourceLabel: "Gemini AI 深度順勢辨證解析（已併入追問回覆）",
+          filledCount: updatedFilledCount,
+          inputs: updatedInputs,
+          ranked: normalizedRemedies,
+          selectedBach: normalizedBach,
+          medicalAdvice: aiData.medicalAdvice,
+          aiFollowUps: aiData.followUpQuestions,
+          isAI: true
+        });
+        const resEl = document.getElementById('results-container');
+        if (resEl) resEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast(`已將追問回覆併入上方 ${dimTotal} 大面向，並完成重新辨證！`);
+      } catch (err) {
+        console.error(err);
+        showToast("重新辨證連線發生錯誤，請稍後再試一次。", true);
+        const curBtn = document.getElementById('btn-ai-followup-submit');
+        if (curBtn) {
+          curBtn.disabled = false;
+          curBtn.innerHTML = originalHtml;
+        }
+      }
+    }
+
     async function runAIRemedyLookup() {
       // 移除原本檢查 apiKey 的邏輯
       const query = document.getElementById('remedy-search-input').value.trim();
@@ -5288,6 +5494,7 @@ renderResponsiveStart();
     // 7. RENDERERS (100% STRICT FORMAT ENFORCEMENT)
     // =========================================================================
     function renderSymptomResults({ sourceLabel, filledCount, inputs, ranked, selectedBach, medicalAdvice, aiFollowUps = [], isAI = false }) {
+      window._lastAIFollowUps = Array.isArray(aiFollowUps) ? aiFollowUps : [];
       const container = document.getElementById('results-container');
       container.classList.remove('hidden');
       const _reportTime = new Date().toLocaleString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
@@ -5463,11 +5670,30 @@ renderResponsiveStart();
                 `).join('')}
               </div>
               ${aiFollowUps.length > 0 ? `
-                <div class="mt-2 pt-2 border-t border-amber-200/70 text-xs text-sage-800 space-y-1">
+                <div class="mt-2 pt-2 border-t border-amber-200/70 text-xs text-sage-800 space-y-1.5">
                   <span class="font-bold text-amber-800">AI 辨證追問建議：</span>
-                  <ul class="list-disc list-inside space-y-0.5">
-                    ${aiFollowUps.map(q => `<li>${q}</li>`).join('')}
-                  </ul>
+                  <ol class="list-decimal list-inside space-y-1 text-sage-900">
+                    ${aiFollowUps.map(q => `<li>${escapeHtml(q)}</li>`).join('')}
+                  </ol>
+                  ${isAI ? `
+                    <div class="no-print mt-3 pt-3 border-t border-amber-200/80 space-y-2.5">
+                      <label for="ai-followup-reply" class="block text-xs sm:text-sm font-bold text-sage-900">
+                        <i class="fa-solid fa-reply text-amber-600 mr-1"></i>
+                        回覆上方 AI 追問（送出後將自動併入上方 ${diseaseNature === 'chronic' ? '8' : '7'} 大面向並重新辨證）：
+                      </label>
+                      <textarea id="ai-followup-reply" rows="3"
+                        placeholder="請針對上方追問問題填入補充回答，例如：1. 有，像木屑刺入般的疼痛；2. 早晨起床特別僵硬；3. 停經約 2 年；4. 食慾正常但體重減輕..."
+                        class="w-full p-3 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm text-sage-900 placeholder:text-sage-400 focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed"></textarea>
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] text-sage-600">系統會自動將您的回覆歸類併入上方對應的 ${diseaseNature === 'chronic' ? '8' : '7'} 大面向欄位，並即時產生新版辨證報告。</span>
+                        <button type="button" id="btn-ai-followup-submit" onclick="submitAIFollowUpReply()"
+                          class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2 active:scale-[0.98]">
+                          <i class="fa-solid fa-paper-plane"></i>
+                          <span>送出追問回覆並重新辨證</span>
+                        </button>
+                      </div>
+                    </div>
+                  ` : ''}
                 </div>
               ` : ''}
             </div>
