@@ -696,7 +696,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.95</span>
+        <span>Version 1.96</span>
       </div>
     </div>
   </footer>
@@ -5667,13 +5667,19 @@ ${replyText}`;
                 ${constYtBtnHtml}
               </div>
 
-              <!-- Match Percentage -->
-              <div class="flex items-center gap-2">
+              <!-- Match Percentage & Full Materia Medica Button -->
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs text-sage-600 font-medium">匹配程度</span>
                 <div class="flex items-center gap-1.5 bg-sage-800 text-linen-50 px-3 py-1 rounded-full text-xs font-bold">
                   <i class="fa-solid fa-bullseye text-amber-300"></i>
                   <span>${rem.matchPercent}%</span>
                 </div>
+                <button type="button" data-en="${escapeHtml(rem.en)}" data-zh="${escapeHtml(rem.zh || '')}"
+                  onclick="openRemedyDetailModal(this.dataset.en, this.dataset.zh)"
+                  class="no-print px-3 py-1 rounded-lg bg-white hover:bg-sage-100 text-sage-800 border border-sage-300 text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1">
+                  <i class="fa-solid fa-book-medical text-sage-600 text-[11px]"></i>
+                  <span>檢視完整藥典</span>
+                </button>
               </div>
             </div>
 
@@ -6859,26 +6865,103 @@ ${replyText}`;
       `;
     }
 
-    function openRemedyDetailModal(remedyEn) {
-      const q = String(remedyEn || '').trim().toLowerCase();
-      if (!q) return;
+    window._aiRemedyDetailCache = window._aiRemedyDetailCache || {};
+
+    async function openRemedyDetailModal(remedyEn, remedyZh = '') {
+      const rawEn = String(remedyEn || '').trim();
+      const rawZh = String(remedyZh || '').trim();
+      const q = rawEn.toLowerCase();
+      if (!q && !rawZh) return;
+
+      const normEn = s => String(s || '').replace(/\(.*?\)/g, ' ').replace(/[^a-zA-Z\s]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      const qNorm = normEn(rawEn);
       const pool = getPrihomeKGPool();
-      const rem = pool.find(r => r.en.toLowerCase() === q) || pool.find(r => r.en.toLowerCase().includes(q));
-      if (!rem) {
-        showToast("找不到該療方的內建藥典資料", true);
-        return;
-      }
+      const rem = pool.find(r => r.en.toLowerCase() === q)
+        || (qNorm && pool.find(r => normEn(r.en) === qNorm))
+        || (rawZh && pool.find(r => r.zh === rawZh))
+        || (q && pool.find(r => r.en.toLowerCase().includes(q) || (qNorm && normEn(r.en).includes(qNorm))))
+        || window._aiRemedyDetailCache[qNorm || q];
+
       const modal = document.getElementById('remedy-detail-modal');
       const titleEl = document.getElementById('remedy-detail-modal-title');
       const bodyEl = document.getElementById('remedy-detail-modal-body');
-      if (titleEl) titleEl.textContent = `完整順勢藥典｜${rem.en} (${rem.zh})`;
+
+      if (rem) {
+        if (titleEl) titleEl.textContent = `完整順勢藥典｜${rem.en} (${rem.zh})`;
+        if (bodyEl) {
+          bodyEl.innerHTML = buildDirectRemedyCardHtml(rem);
+          bodyEl.scrollTop = 0;
+        }
+        if (modal) {
+          modal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+        return;
+      }
+
+      // 若為 AI 建議之內建 325 種以外的經典療方，直接在視窗內透過 AI 檢索完整藥典（不離開分析結果）
+      if (titleEl) titleEl.textContent = `完整順勢藥典｜${rawEn}${rawZh ? ` (${rawZh})` : ''}`;
       if (bodyEl) {
-        bodyEl.innerHTML = buildDirectRemedyCardHtml(rem);
+        bodyEl.innerHTML = `
+          <div class="py-12 text-center space-y-3 text-sage-700">
+            <i class="fa-solid fa-spinner fa-spin text-2xl text-amber-600"></i>
+            <p class="text-sm font-bold">此療方未收錄於內建 325 種藥典，正在透過 AI 檢索完整順勢藥典...</p>
+          </div>
+        `;
         bodyEl.scrollTop = 0;
       }
       if (modal) {
         modal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
+      }
+
+      const systemPrompt = `你是一位精通 S.R. Phatak Concise Materia Medica 與 materiamedica.info 的順勢療法專家。
+使用者正在檢視順勢療方的完整藥典說明，請輸出繁體中文 JSON（療方名保留英文拉丁學名），包含 Origin（原料來源）、Affinity（作用部位／親和力）與 Etiology（病因／誘發因素，若藥典未特別記載請回傳空字串 ""）。
+【重要排版規範】：在各欄位中，凡屬 S.R. Phatak 藥典黑體字／大寫關鍵症狀請用 **關鍵詞彙** 包覆；凡屬高 IDF 稀缺鑑別特徵請用 __稀缺詞彙__ 包覆。中文名稱（zh）須使用台灣順勢療法標準繁體中文譯名。`;
+
+      const payload = {
+        contents: [{ parts: [{ text: `請查詢順勢療法療方完整藥典：${rawEn}${rawZh ? ` (${rawZh})` : ''}` }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              en: { type: "STRING" },
+              zh: { type: "STRING" },
+              origin: { type: "STRING" },
+              affinity: { type: "STRING" },
+              etiology: { type: "STRING" },
+              indications: { type: "STRING" },
+              sensation: { type: "STRING" },
+              modality: { type: "STRING" },
+              concomitants: { type: "STRING" },
+              mind: { type: "STRING" },
+              sensitivities: { type: "STRING" }
+            },
+            required: ["en", "zh", "origin", "affinity", "etiology", "indications", "sensation", "modality", "concomitants", "mind", "sensitivities"]
+          }
+        }
+      };
+
+      try {
+        const aiRem = normalizeRemedyNames(await fetchGeminiWithBackoff(payload));
+        window._aiRemedyDetailCache[qNorm || q] = aiRem;
+        if (titleEl) titleEl.textContent = `完整順勢藥典｜${aiRem.en} (${aiRem.zh})`;
+        if (bodyEl) {
+          bodyEl.innerHTML = buildDirectRemedyCardHtml(aiRem);
+          bodyEl.scrollTop = 0;
+        }
+      } catch (err) {
+        console.error(err);
+        if (bodyEl) {
+          bodyEl.innerHTML = `
+            <div class="py-10 text-center space-y-2 text-red-700">
+              <i class="fa-solid fa-circle-exclamation text-2xl"></i>
+              <p class="text-sm font-bold">AI 藥典檢索暫時連線失敗，請稍後再試一次。</p>
+            </div>
+          `;
+        }
       }
     }
 
