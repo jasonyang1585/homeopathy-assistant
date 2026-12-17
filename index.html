@@ -109,6 +109,7 @@
       #guided-modal,
       #import-modal,
       #settings-modal,
+      #remedy-detail-modal,
       .no-print {
         display: none !important;
       }
@@ -695,7 +696,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.94</span>
+        <span>Version 1.95</span>
       </div>
     </div>
   </footer>
@@ -786,6 +787,35 @@
       <div class="px-5 py-4 bg-linen-100 border-t border-linen-200 flex justify-end gap-3">
         <button onclick="closeSettings()" class="px-4 py-2 text-sm font-bold text-sage-600 hover:text-sage-900 transition">取消</button>
         <button onclick="saveApiKey()" class="px-5 py-2 text-sm font-bold bg-sage-700 hover:bg-sage-800 text-white rounded-xl shadow transition">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Materia Medica Modal (for viewing full remedy details without leaving analysis results) -->
+  <div id="remedy-detail-modal" onclick="if(event.target===this) closeRemedyDetailModal()"
+    class="hidden fixed inset-0 bg-sage-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 transition-opacity">
+    <div class="bg-linen-50 rounded-2xl w-full max-w-4xl max-h-[92vh] shadow-2xl border border-sage-400 overflow-hidden flex flex-col">
+      <div class="bg-sage-800 px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-linen-50 shrink-0 border-b border-sage-700">
+        <h3 class="font-serif font-bold text-sm sm:text-base flex items-center gap-2">
+          <i class="fa-solid fa-book-medical text-amber-300"></i>
+          <span id="remedy-detail-modal-title">完整順勢藥典檢視</span>
+        </h3>
+        <button type="button" onclick="closeRemedyDetailModal()"
+          class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>返回分析結果</span>
+        </button>
+      </div>
+      <div id="remedy-detail-modal-body" class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <!-- Full Materia Medica Card injected here -->
+      </div>
+      <div class="px-4 sm:px-5 py-3 bg-linen-100 border-t border-linen-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-xs text-sage-600"><strong class="font-extrabold text-black">黑體字</strong>：S.R. Phatak 藥典核心關鍵症狀　｜　<span class="underline decoration-2 underline-offset-4 decoration-amber-600">底線標示</span>：高 IDF 稀缺鑑別特徵</span>
+        <button type="button" onclick="closeRemedyDetailModal()"
+          class="px-4 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>返回分析結果</span>
+        </button>
       </div>
     </div>
   </div>
@@ -2866,16 +2896,34 @@
       showToast("API Key 已儲存更新！");
     }
 
+    window._modeResultsCache = { symptom: null, remedy: null };
+
     function switchMode(mode) {
-      currentMode = mode;
+      const prevMode = currentMode;
       const tabSymptom = document.getElementById('tab-symptom');
       const tabRemedy = document.getElementById('tab-remedy');
       const viewSymptom = document.getElementById('view-symptom');
       const viewRemedy = document.getElementById('view-remedy');
       const results = document.getElementById('results-container');
 
-      results.classList.add('hidden');
-      results.innerHTML = '';
+      // 切換分頁前先快取目前分頁的分析結果，切回來時不需重查
+      if (prevMode && prevMode !== mode && results) {
+        const hasVisibleResults = !results.classList.contains('hidden') && results.innerHTML.trim().length > 0;
+        window._modeResultsCache[prevMode] = hasVisibleResults ? results.innerHTML : null;
+      }
+
+      currentMode = mode;
+
+      if (prevMode !== mode && results) {
+        const cachedHtml = window._modeResultsCache[mode];
+        if (cachedHtml) {
+          results.innerHTML = cachedHtml;
+          results.classList.remove('hidden');
+        } else {
+          results.classList.add('hidden');
+          results.innerHTML = '';
+        }
+      }
 
       if (mode === 'symptom') {
         tabSymptom.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 bg-linen-50 text-sage-900 shadow-sm";
@@ -3086,6 +3134,8 @@
       });
       updateCRMPreview();
       document.getElementById('results-container').classList.add('hidden');
+      document.getElementById('results-container').innerHTML = '';
+      if (window._modeResultsCache) window._modeResultsCache.symptom = null;
       showToast("已清空所有諮詢欄位");
     }
 
@@ -4763,7 +4813,7 @@ renderResponsiveStart();
                   </div>
                   <div class="flex items-center gap-2">
                     <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold border border-white/25">KG 圖譜分數：${item.score}</span>
-                    <button type="button" onclick="switchMode('remedy'); document.getElementById('remedy-search-input').value='${item.remedy.en}'; searchRemedyByName();"
+                    <button type="button" data-en="${escapeHtml(item.remedy.en)}" onclick="openRemedyDetailModal(this.dataset.en)"
                       class="px-3 py-1 rounded-lg bg-white text-red-800 hover:bg-red-50 text-xs font-bold transition no-print">
                       檢視完整藥典
                     </button>
@@ -6705,12 +6755,7 @@ ${replyText}`;
       container.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function renderDirectRemedyResults(remedies, sourceLabel) {
-      const container = document.getElementById('results-container');
-      container.classList.remove('hidden');
-
-      // Note: Per strict rules, direct remedy lookup MUST NOT display Bach Flower Remedies.
-      const cardsHtml = remedies.map(rem => {
+    function buildDirectRemedyCardHtml(rem) {
         const polychrestBadge = isPolychrestRemedy(rem.en)
           ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/60 text-xs font-bold font-mono tracking-wide" title="古典順勢療法多效核心療方（作用範圍廣泛、涵蓋身心與體質層面）"><i class="fa-solid fa-crown text-[10px]"></i><span>Polychrest</span></span>`
           : '';
@@ -6812,7 +6857,52 @@ ${replyText}`;
           </div>
         </article>
       `;
-      }).join('');
+    }
+
+    function openRemedyDetailModal(remedyEn) {
+      const q = String(remedyEn || '').trim().toLowerCase();
+      if (!q) return;
+      const pool = getPrihomeKGPool();
+      const rem = pool.find(r => r.en.toLowerCase() === q) || pool.find(r => r.en.toLowerCase().includes(q));
+      if (!rem) {
+        showToast("找不到該療方的內建藥典資料", true);
+        return;
+      }
+      const modal = document.getElementById('remedy-detail-modal');
+      const titleEl = document.getElementById('remedy-detail-modal-title');
+      const bodyEl = document.getElementById('remedy-detail-modal-body');
+      if (titleEl) titleEl.textContent = `完整順勢藥典｜${rem.en} (${rem.zh})`;
+      if (bodyEl) {
+        bodyEl.innerHTML = buildDirectRemedyCardHtml(rem);
+        bodyEl.scrollTop = 0;
+      }
+      if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeRemedyDetailModal() {
+      const modal = document.getElementById('remedy-detail-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('remedy-detail-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeRemedyDetailModal();
+        }
+      }
+    });
+
+    function renderDirectRemedyResults(remedies, sourceLabel) {
+      const container = document.getElementById('results-container');
+      container.classList.remove('hidden');
+
+      // Note: Per strict rules, direct remedy lookup MUST NOT display Bach Flower Remedies.
+      const cardsHtml = remedies.map(rem => buildDirectRemedyCardHtml(rem)).join('');
 
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-sage-700">
