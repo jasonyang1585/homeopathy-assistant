@@ -696,7 +696,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.96</span>
+        <span>Version 1.97</span>
       </div>
     </div>
   </footer>
@@ -4218,16 +4218,50 @@ renderResponsiveStart();
         return m && m[1] ? m[1].trim() : '';
       };
 
-      // 先檢查是否為新版 1-to-1 格式（1. 病因與誘發因素 ... 7. 對什麼較敏感）
-      const directDim1 = extractBracket(/1\.\s*病因與誘發因素[^【\n]*【([^】]*)】/);
-      const directDim2 = extractBracket(/2\.\s*主要症狀[^【\n]*【([^】]*)】/);
-      const directDim3 = extractBracket(/3\.\s*自己感覺[^【\n]*【([^】]*)】/);
-      const directDim4 = extractBracket(/4\.\s*惡化與好轉因子[^【\n]*【([^】]*)】/);
-      const directDim5 = extractBracket(/5\.\s*伴隨症狀[^【\n]*【([^】]*)】/);
-      const directDim6 = extractBracket(/6\.\s*情緒與行為[^【\n]*【([^】]*)】/);
-      const directDim7 = extractBracket(/7\.\s*對什麼較敏感[^【\n]*【([^】]*)】/);
-      const matchType = extractBracket(/比對類型[：:\s]*【([^】]*)】/);
-      const crm = extractBracket(/(?:CRM\s*慢性反應模式|慢性反應模式|反應模式)[：:\s]*【([^】]*)】/i);
+      const extractField = (bracketRegex, plainRegex) => {
+        const v = extractBracket(bracketRegex);
+        if (v) return v;
+        if (!raw.includes('【') && plainRegex) {
+          const m = raw.match(plainRegex);
+          return m && m[1] ? m[1].trim() : '';
+        }
+        return '';
+      };
+
+      // 先檢查是否為新版 1-to-1 格式（支援有無 1.~8. 編號，以及括號英文標註）
+      const directDim1 = extractField(
+        /(?:^|\n)\s*(?:1[.、．)\s]*)?病因與誘發因素[^【\n]*【([^】]*)】/,
+        /(?:^|\n)\s*(?:1[.、．)\s]*)?病因與誘發因素[^：:\n]*[：:]\s*([^\n]*)/
+      );
+      const directDim2 = extractField(
+        /(?:^|\n)\s*(?:2[.、．)\s]*)?主要症狀[^【\n]*【([^】]*)】/,
+        /(?:^|\n)\s*(?:2[.、．)\s]*)?主要症狀[^：:\n]*[：:]\s*([^\n]*)/
+      );
+      const directDim3 = extractField(
+        /(?:^|\n)\s*(?:3[.、．)\s]*)?自己感覺[^【\n]*【([^】]*)】/,
+        /(?:^|\n)\s*(?:3[.、．)\s]*)?自己感覺[^：:\n]*[：:]\s*([^\n]*)/
+      );
+      const directDim4 = extractField(
+        /(?:^|\n)\s*(?:4[.、．)\s]*)?(?:惡化與好轉因子|好轉惡化因子)[^【\n]*【([^】]*)】/,
+        /(?:^|\n)\s*(?:4[.、．)\s]*)?(?:惡化與好轉因子|好轉惡化因子)[^：:\n]*[：:]\s*([^\n]*)/
+      );
+      const directDim5 = extractField(
+        /(?:^|\n)\s*(?:5[.、．)\s]*)?伴隨症狀[^【\n]*【([^】]*)】/,
+        /(?:^|\n)\s*(?:5[.、．)\s]*)?伴隨症狀[^：:\n]*[：:]\s*([^\n]*)/
+      );
+      const directDim6 = extractField(
+        /(?:^|\n)\s*(?:6[.、．)\s]*)?(?:情緒與行為|情緒[／/]個性)[^【\n]*【([^】]*)】/,
+        /(?:^|\n)\s*(?:6[.、．)\s]*)?(?:情緒與行為|情緒[／/]個性)[^：:\n]*[：:]\s*([^\n]*)/
+      );
+      const directDim7 = extractField(
+        /(?:^|\n)\s*(?:7[.、．)\s]*)?對什麼較敏感[^【\n]*【([^】]*)】/,
+        /(?:^|\n)\s*(?:7[.、．)\s]*)?對什麼較敏感[^：:\n]*[：:]\s*([^\n]*)/
+      );
+      const matchType = extractBracket(/比對類型[^【\n]*【([^】]*)】/);
+      const crm = extractField(
+        /(?:^|\n)\s*(?:8[.、．)\s]*)?(?:CRM\s*慢性反應模式|慢性反應模式|反應模式)[^【\n]*【([^】]*)】/i,
+        /(?:^|\n)\s*(?:8[.、．)\s]*)?(?:CRM\s*慢性反應模式|慢性反應模式|反應模式)[^：:\n]*[：:]\s*([^\n]*)/i
+      );
 
       const isDirectFormat = [directDim1, directDim2, directDim3, directDim4, directDim5, directDim6, directDim7].some(v => v !== '');
 
