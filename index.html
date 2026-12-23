@@ -697,21 +697,26 @@
       <div class="p-5 space-y-3 overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="text-xs sm:text-sm text-sage-700 leading-relaxed">
-            請將外部整理好的病人資料（如 <strong class="text-sage-900">順勢個案摘要：</strong> 格式）整塊貼入下方，系統將自動辨識【】內容並分類填入 7 大面向與病程性質。
+            可貼入<strong class="text-sage-900">已整理好的 7 大面向格式</strong>（快速本地解析），或直接貼入<strong class="text-amber-800">整串自由描述／個案文字</strong>，透過 <strong class="text-amber-800">AI 智慧整理</strong>自動拆解並填入 7 大面向與病程性質。
           </p>
-          <button type="button" onclick="fillImportSample()"
-            class="text-xs px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-semibold transition shrink-0">
-            <i class="fa-solid fa-flask mr-1"></i>帶入範例測試
-          </button>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="fillImportSample()"
+              class="text-xs px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-semibold transition">
+              <i class="fa-solid fa-flask mr-1"></i>帶入格式範例
+            </button>
+            <button type="button" onclick="fillImportFreeTextSample()"
+              class="text-xs px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold transition">
+              <i class="fa-solid fa-sparkles mr-1"></i>帶入整串文字範例
+            </button>
+          </div>
         </div>
         <textarea id="import-raw-text" rows="11"
-          placeholder="請貼上資料，例如：&#10;順勢個案摘要：&#10;基本資料：性別【女性】，年齡【50歲】。&#10;比對類型【慢性／反覆】。&#10;Symptoms 症狀【...】&#10;Sensation 主觀感受【...】&#10;Aggravation 惡化因素【...】&#10;Amelioration 改善因素【...】&#10;Concomitants 伴隨症狀【...】&#10;Etiology 病因／誘因【...】&#10;Sensitive Type 長期體質【...】"
+          placeholder="【方式一：貼入整串自由描述文字（點選 AI 整理填入）】&#10;例如：結節性癢疹，雙小腿、前臂和背部出現多處深色硬結節，又癢又痛，夜間尤其癢。越抓越癢，抓後會滲出黏稠的水樣液體，繼續抓會出血。發病前曾因感情遭家人反對而受到責備、感到挫折...&#10;&#10;【方式二：貼入已整理格式（點選快速解析填入）】&#10;順勢個案摘要：&#10;1. 病因與誘發因素【...】&#10;2. 主要症狀【...】&#10;3. 自己感覺【...】"
           class="w-full p-3.5 rounded-xl border border-linen-300 focus:ring-2 focus:ring-sage-500 focus:outline-none text-xs sm:text-sm bg-white leading-relaxed font-sans"></textarea>
         <div class="text-[11px] text-sage-600 bg-sage-50 border border-sage-200 rounded-xl p-3 space-y-1">
-          <div class="font-bold text-sage-800"><i class="fa-solid fa-circle-info text-sage-600 mr-1"></i>自動分類對應規則：</div>
-          <p>• <strong>病因 (1)</strong>：Etiology、發病時間（從【…】開始）、基本資料 ｜ <strong>主要症狀 (2)</strong>：Symptoms、位置</p>
-          <p>• <strong>自己感覺 (3)</strong>：Sensation ｜ <strong>惡化與好轉 (4)</strong>：Aggravation、Amelioration、CRM 慢性反應模式</p>
-          <p>• <strong>伴隨 (5)／情緒 (6)／敏感 (7)</strong>：自動拆分 Concomitants 與 Sensitive Type 長期體質中的身體、情緒與環境敏感特徵</p>
+          <div class="font-bold text-sage-800"><i class="fa-solid fa-circle-info text-sage-600 mr-1"></i>雙模式自動分類說明：</div>
+          <p>• <strong>AI 智慧整理整串文字</strong>：適合直接貼上口述內容、病歷摘要或一般敘述，AI 將依原文精準拆解至 7 大面向與病程性質（不憑空杜撰）。</p>
+          <p>• <strong>快速本地解析</strong>：適合已含【】或「順勢個案摘要：」格式之資料，秒速填入；若偵測不到標準格式，系統也會自動改用 AI 智慧整理。</p>
         </div>
       </div>
       <div class="px-5 py-4 bg-linen-100 border-t border-linen-200 flex flex-wrap items-center justify-between gap-2">
@@ -719,11 +724,16 @@
           class="text-xs text-sage-600 hover:text-sage-900 underline underline-offset-2 px-2 py-1">
           清空文字框
         </button>
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="closeImportModal()"
-            class="px-4 py-2 text-sm font-bold text-sage-600 hover:text-sage-900 transition">取消</button>
-          <button type="button" onclick="parseAndFillFromImport()"
-            class="px-5 py-2 text-sm font-bold bg-sage-700 hover:bg-sage-800 text-white rounded-xl shadow transition flex items-center gap-2">
+            class="px-3.5 py-2 text-sm font-bold text-sage-600 hover:text-sage-900 transition">取消</button>
+          <button type="button" id="import-ai-btn" onclick="parseAndFillWithAI()"
+            class="px-4 py-2 text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow transition flex items-center gap-2">
+            <i class="fa-solid fa-robot"></i>
+            <span id="import-ai-btn-text">AI 整理整串文字並填入</span>
+          </button>
+          <button type="button" id="import-local-btn" onclick="parseAndFillFromImport()"
+            class="px-4 py-2 text-sm font-bold bg-sage-700 hover:bg-sage-800 text-white rounded-xl shadow transition flex items-center gap-2">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
             <span id="import-modal-submit">解析並填入 7 大面向</span>
           </button>
@@ -4169,6 +4179,11 @@ renderResponsiveStart();
 8. CRM 慢性反應模式【MRS (Sycotic 淋病質) + MRP (Psoric 疥癬質)｜緩慢潛伏發展、慢慢越來越嚴重；發作具週期性（每年固定季節反覆）】`;
     }
 
+    function fillImportFreeTextSample() {
+      document.getElementById('import-raw-text').value = `結節性癢疹
+雙小腿、前臂和背部出現多處深色硬結節，又癢又痛，夜間尤其癢。越抓越癢，抓後會滲出黏稠的水樣液體，繼續抓會出血。發病前曾因感情遭家人反對而受到責備、感到挫折，之後一度難以專心讀書。喜歡跳舞，被粗魯對待時容易哭。平常小口喝水、不愛甜食，自幼偶有夢遊。`;
+    }
+
     function parseAndFillFromImport() {
       const raw = document.getElementById('import-raw-text').value.trim();
       if (!raw) {
@@ -4309,6 +4324,13 @@ renderResponsiveStart();
           });
         }
 
+        const parsedTotal = dim1Parts.length + dim2Parts.length + dim3Parts.length + dim4Parts.length + dim5Parts.length + dim6Parts.length + dim7Parts.length;
+        if (parsedTotal === 0) {
+          showToast("未偵測到【】標準格式，自動啟動 AI 智慧整理整串文字...");
+          parseAndFillWithAI();
+          return;
+        }
+
         document.getElementById('dim-cause').value = dim1Parts.join('；');
         document.getElementById('dim-symptom').value = dim2Parts.join('；');
         document.getElementById('dim-sensation').value = dim3Parts.join('、');
@@ -4329,6 +4351,110 @@ renderResponsiveStart();
         : '';
       showToast(`已成功解析並 1:1 填入 ${filled} / 7 個面向${crmHint}！`);
       document.getElementById('dim-cause').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function parseAndFillWithAI() {
+      const raw = document.getElementById('import-raw-text').value.trim();
+      if (!raw) {
+        showToast("請先貼入要整理的文字內容！", true);
+        return;
+      }
+
+      const aiBtn = document.getElementById('import-ai-btn');
+      const localBtn = document.getElementById('import-local-btn');
+      const origAiHtml = aiBtn ? aiBtn.innerHTML : '';
+
+      if (aiBtn) {
+        aiBtn.disabled = true;
+        aiBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>AI 整理分類中...</span>';
+      }
+      if (localBtn) localBtn.disabled = true;
+
+      const systemPrompt = `你是一位嚴謹的經典順勢療法個案整理專家。
+任務：將使用者輸入的「整串自由描述文字／病歷敘述」，忠實拆解並分類整理成順勢療法辨證用的 7 大面向（以及病程性質與慢性反應模式）。
+
+【嚴格遵守規則】
+1. 忠於原文：只整理原文有提到的資訊，絕不可憑空杜撰、猜測或補寫原文未提及的症狀或細節。
+2. 若某面向在原文中完全沒有對應線索，該欄位請回傳空字串 ""。
+3. 使用繁體中文，條理清晰、精簡具體（同欄位多項可用「、」或「；」分隔）。
+4. 各欄位分類標準：
+   - diseaseNature：判斷病程屬 "acute"（急性突發、短期）或 "chronic"（慢性、反覆、長期、體質性，如癢疹、自幼特徵等）。
+   - cause（1. 病因與誘發因素 Etiology）：發病前誘因、情緒打擊／責備／挫折、外傷、受寒、過勞、發病起點與基本資料等。
+   - symptom（2. 主要症狀 Chief Complaint）：疾病名稱、具體部位、病灶外觀／性質、分泌物、出血等客觀或主要症狀。
+   - sensation（3. 自己感覺 Sensation）：主觀感受，如又癢又痛、刺痛、灼熱、脹痛、麻木、緊繃等。
+   - modality（4. 惡化與好轉因子 Modality）：時間、溫度、動作、搔抓、姿勢等加重或緩解條件（請標示「惡化：…；改善：…」）。
+   - concomitant（5. 伴隨症狀 Concomitants）：伴隨的全身或身體習慣與其他症狀（如口渴飲水方式、飲食喜惡、睡眠／夢遊、排便等）。
+   - emotion（6. 情緒與行為 Mind & Emotion）：性格、喜好、情緒表現、專注力變化、人際反應等（如喜歡跳舞、難以專心讀書、易哭等）。
+   - sensitive（7. 對什麼較敏感 Sensitivities）：對人際對待（如粗魯對待）、溫度、氣候、聲音、光線、食物或環境刺激的敏感特質。
+   - crm（8. CRM 慢性反應模式）：僅在慢性／反覆病程時，依原文簡述病程演變或組織反應傾向（例如反覆發作、皮膚結節增生等）；若無明顯慢性模式請留空 ""。`;
+
+      const payload = {
+        contents: [{ parts: [{ text: `請將以下個案描述整理成順勢療法 7 大面向 JSON：
+
+${raw}` }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              diseaseNature: { type: "STRING", enum: ["acute", "chronic"] },
+              cause: { type: "STRING" },
+              symptom: { type: "STRING" },
+              sensation: { type: "STRING" },
+              modality: { type: "STRING" },
+              concomitant: { type: "STRING" },
+              emotion: { type: "STRING" },
+              sensitive: { type: "STRING" },
+              crm: { type: "STRING" }
+            },
+            required: ["diseaseNature", "cause", "symptom", "sensation", "modality", "concomitant", "emotion", "sensitive", "crm"]
+          }
+        }
+      };
+
+      try {
+        const res = await fetchGeminiWithBackoff(payload);
+        const cleanVal = (v) => {
+          const s = (v || '').trim();
+          return ['未提供', '無', '沒有', '不詳', 'N/A', 'none', '-'].includes(s) ? '' : s;
+        };
+
+        if (res.diseaseNature === 'chronic') {
+          setDiseaseNature('chronic');
+        } else if (res.diseaseNature === 'acute') {
+          setDiseaseNature('acute');
+        }
+
+        document.getElementById('dim-cause').value = cleanVal(res.cause);
+        document.getElementById('dim-symptom').value = cleanVal(res.symptom);
+        document.getElementById('dim-sensation').value = cleanVal(res.sensation);
+        document.getElementById('dim-modality').value = cleanVal(res.modality);
+        document.getElementById('dim-concomitant').value = cleanVal(res.concomitant);
+        document.getElementById('dim-emotion').value = cleanVal(res.emotion);
+        document.getElementById('dim-sensitive').value = cleanVal(res.sensitive);
+        const crmEl = document.getElementById('dim-crm');
+        if (crmEl) crmEl.value = cleanVal(res.crm);
+        updateCRMPreview();
+
+        closeImportModal();
+        const filled = countFilledDimensions(getFormInputs());
+        const crmRes = classifyCRM(document.getElementById('dim-crm')?.value || '');
+        const crmHint = (diseaseNature === 'chronic' && crmRes.modes.length > 0)
+          ? `（CRM 判定：${crmRes.modes.map(m => m.shortName).join(' + ')}）`
+          : '';
+        showToast(`AI 已完成整串文字整理，並填入 ${filled} / 7 個面向${crmHint}！`);
+        document.getElementById('dim-cause').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {
+        console.error('AI 整理失敗:', err);
+        showToast("AI 整理失敗，請檢查網路或 API 連線後再試。", true);
+      } finally {
+        if (aiBtn) {
+          aiBtn.disabled = false;
+          aiBtn.innerHTML = origAiHtml;
+        }
+        if (localBtn) localBtn.disabled = false;
+      }
     }
 
     function applyScenario(type) {
