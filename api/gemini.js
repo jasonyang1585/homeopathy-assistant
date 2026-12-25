@@ -13,8 +13,11 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: '伺服器未設定 API Key' });
   }
 
+  // 預設使用 gemini-4-hydrogen，亦可透過 Vercel 環境變數 GEMINI_MODEL 覆寫
+  const model = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+
   // 準備呼叫 Google Gemini 的真實網址
-  const googleUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+  const googleUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
   try {
     // 將前端傳來的問題，轉傳給 Google
@@ -28,10 +31,10 @@ export default async function handler(req, res) {
 
     // 取得 Google 的回覆
     const data = await googleRes.json();
-    
+
     // 將結果回傳給您的前端網頁
     return res.status(googleRes.status).json(data);
-    
+
   } catch (error) {
     console.error("Gemini API Error:", error);
     return res.status(500).json({ error: '連線至 Gemini 發生錯誤' });
