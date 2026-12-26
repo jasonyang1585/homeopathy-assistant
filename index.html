@@ -158,23 +158,41 @@
         </div>
       </div>
 
-      <!-- Mode Switcher Pills & Settings -->
-      <nav class="flex bg-sage-800 p-1 rounded-xl border border-sage-700 w-full sm:w-auto items-center">
-        <button id="tab-symptom" onclick="switchMode('symptom')"
-          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 text-sage-200 hover:text-white">
-          <i class="fa-solid fa-stethoscope text-sage-600"></i>
-          <span>症狀評估與配對</span>
-        </button>
-        <button id="tab-remedy" onclick="switchMode('remedy')"
-          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 bg-linen-50 text-sage-900 shadow-sm">
-          <i class="fa-solid fa-book-medical"></i>
-          <span>順勢療方名直接查詢</span>
-        </button>
-        <div class="w-px h-5 bg-sage-600 mx-1 hidden"></div>
-        <button onclick="openSettings()" class="hidden px-3 py-2 text-sage-300 hover:text-white transition" title="設定 API Key">
-          <i class="fa-solid fa-gear"></i>
-        </button>
-      </nav>
+      <!-- Mode Switcher Pills & AI Model Selector -->
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+        <div class="flex items-center bg-sage-800 p-1 rounded-xl border border-sage-700" role="group" aria-label="AI 模型切換" title="手動切換 AI 模型">
+          <span class="text-[11px] font-bold text-amber-200 px-2 hidden md:inline-flex items-center gap-1">
+            <i class="fa-solid fa-microchip text-[10px]"></i>AI
+          </span>
+          <button type="button" id="model-btn-hydrogen" onclick="setSelectedAIModel('gemini-4-hydrogen')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-white shadow-sm whitespace-nowrap"
+            title="Gemini 4 Hydrogen：快速回應、日常辨證（支援免費層與付費層）">
+            Hydrogen
+          </button>
+          <button type="button" id="model-btn-neon" onclick="setSelectedAIModel('gemini-4-neon')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-sage-200 hover:text-white whitespace-nowrap"
+            title="Gemini 4 Neon：進階深度推理、複雜個案辨證（需付費 API 帳單）">
+            Neon
+          </button>
+        </div>
+
+        <nav class="flex bg-sage-800 p-1 rounded-xl border border-sage-700 flex-1 sm:flex-initial items-center">
+          <button id="tab-symptom" onclick="switchMode('symptom')"
+            class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 text-sage-200 hover:text-white">
+            <i class="fa-solid fa-stethoscope text-sage-600"></i>
+            <span>症狀評估與配對</span>
+          </button>
+          <button id="tab-remedy" onclick="switchMode('remedy')"
+            class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 bg-linen-50 text-sage-900 shadow-sm">
+            <i class="fa-solid fa-book-medical"></i>
+            <span>順勢療方名直接查詢</span>
+          </button>
+          <div class="w-px h-5 bg-sage-600 mx-1 hidden"></div>
+          <button onclick="openSettings()" class="hidden px-3 py-2 text-sage-300 hover:text-white transition" title="設定 API Key">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -660,7 +678,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 1.99</span>
+        <span>Version 2.00</span>
       </div>
     </div>
   </footer>
@@ -5190,9 +5208,46 @@ ${raw}` }] }],
     // =========================================================================
     // 6. GEMINI API INTEGRATION (AI 深度辨證 & 任意藥典檢索)
     // =========================================================================
+    const AI_MODEL_STORAGE_KEY = 'homeo_selected_ai_model';
+    const AI_MODELS_META = {
+      'gemini-4-hydrogen': { label: 'Gemini 4 Hydrogen', short: 'Hydrogen' },
+      'gemini-4-neon': { label: 'Gemini 4 Neon', short: 'Neon' }
+    };
+
+    function getSelectedAIModel() {
+      try {
+        const saved = localStorage.getItem(AI_MODEL_STORAGE_KEY);
+        if (saved && AI_MODELS_META[saved]) return saved;
+      } catch (e) {}
+      return 'gemini-4-hydrogen';
+    }
+
+    function updateAIModelUI() {
+      const current = getSelectedAIModel();
+      const btnH = document.getElementById('model-btn-hydrogen');
+      const btnN = document.getElementById('model-btn-neon');
+      const activeCls = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-white shadow-sm whitespace-nowrap';
+      const inactiveCls = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-sage-200 hover:text-white whitespace-nowrap';
+      if (btnH) btnH.className = current === 'gemini-4-hydrogen' ? activeCls : inactiveCls;
+      if (btnN) btnN.className = current === 'gemini-4-neon' ? activeCls : inactiveCls;
+    }
+
+    function setSelectedAIModel(modelId) {
+      if (!AI_MODELS_META[modelId]) return;
+      try {
+        localStorage.setItem(AI_MODEL_STORAGE_KEY, modelId);
+      } catch (e) {}
+      updateAIModelUI();
+      showToast(`已切換 AI 模型為 ${AI_MODELS_META[modelId].label}`);
+    }
+
+    // 頁面載入後初始化模型按鈕狀態
+    updateAIModelUI();
+
     async function fetchGeminiWithBackoff(payload, retries = 3) {
-      // ⭐ 更新：不再直接呼叫 Google 網址，而是呼叫我們的 Vercel 後端 API
-      const apiUrl = `/api/gemini`;
+      // ⭐ 呼叫 Vercel 後端 API，並帶入使用者手動選擇的模型參數
+      const selectedModel = getSelectedAIModel();
+      const apiUrl = `/api/gemini?model=${encodeURIComponent(selectedModel)}`;
       
       for (let i = 0; i < retries; i++) {
         try {
@@ -5203,8 +5258,11 @@ ${raw}` }] }],
           });
           
           if (!response.ok) {
-            const errData = await response.json();
-            throw new Error(errData.error || `HTTP ${response.status}`);
+            const errData = await response.json().catch(() => ({}));
+            const errMsg = typeof errData.error === 'string'
+              ? errData.error
+              : (errData.error?.message || `HTTP ${response.status}`);
+            throw new Error(errMsg);
           }
           
           const result = await response.json();
