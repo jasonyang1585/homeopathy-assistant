@@ -688,7 +688,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 2.03</span>
+        <span>Version 2.04</span>
       </div>
     </div>
   </footer>
@@ -5855,7 +5855,8 @@ ${raw}` }] }],
           selectedBach: normalizedBach,
           medicalAdvice: aiData.medicalAdvice,
           aiFollowUps: aiData.followUpQuestions,
-          isAI: true
+          isAI: true,
+          aiModelLabel: activeModelLabel
         });
         showToast("AI 深度順勢辨證已完成！");
       } catch (err) {
@@ -6058,7 +6059,8 @@ ${replyText}`;
           selectedBach: normalizedBach,
           medicalAdvice: aiData.medicalAdvice,
           aiFollowUps: aiData.followUpQuestions,
-          isAI: true
+          isAI: true,
+          aiModelLabel: (AI_MODELS_META[getSelectedAIModel()] || {}).label || getSelectedAIModel()
         });
         const resEl = document.getElementById('results-container');
         if (resEl) resEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -6148,7 +6150,7 @@ ${replyText}`;
     // =========================================================================
     // 7. RENDERERS (100% STRICT FORMAT ENFORCEMENT)
     // =========================================================================
-    function renderSymptomResults({ sourceLabel, filledCount, inputs, ranked, selectedBach, medicalAdvice, aiFollowUps = [], isAI = false }) {
+    function renderSymptomResults({ sourceLabel, filledCount, inputs, ranked, selectedBach, medicalAdvice, aiFollowUps = [], isAI = false, aiModelLabel = '' }) {
       window._lastAIFollowUps = Array.isArray(aiFollowUps) ? aiFollowUps : [];
       const container = document.getElementById('results-container');
       container.classList.remove('hidden');
@@ -6406,9 +6408,13 @@ ${replyText}`;
         </div>
       `;
 
+      const resolvedAiModelLabel = isAI
+        ? (aiModelLabel || (AI_MODELS_META[getSelectedAIModel()] || {}).label || getSelectedAIModel())
+        : '';
       window._lastReportData = {
         type: 'symptom',
         isAI,
+        aiModelLabel: resolvedAiModelLabel,
         sourceLabel,
         diseaseNature,
         nowStr: _reportTime,
@@ -6784,6 +6790,7 @@ ${replyText}`;
                 <td style="text-align:right; vertical-align:middle; font-size:11px; color:#222222; line-height:1.6;">
                   <div><strong style="color:#000000;">病程性質：</strong>${natureText}</div>
                   <div><strong style="color:#000000;">評估時間：</strong>${escapeHtml(data.nowStr)}</div>
+                  ${data.isAI && data.aiModelLabel ? `<div><strong style="color:#000000;">AI 模型：</strong>${escapeHtml(data.aiModelLabel)}</div>` : ''}
                 </td>
               </tr>
             </table>
