@@ -680,7 +680,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 2.01</span>
+        <span>Version 2.02</span>
       </div>
     </div>
   </footer>
@@ -5580,8 +5580,7 @@ ${raw}` }] }],
         const item = stats[code] || { count: 0, totalTokens: 0, lastUsed: '' };
         lines.push(`• 密碼 ${code}：${item.count} 次呼叫（累計 ${item.totalTokens.toLocaleString()} tokens）｜最近使用：${item.lastUsed || '尚無'}`);
       });
-      const text = lines.join('
-');
+      const text = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => showToast('已複製 Neon 使用量統計！'));
       } else {
