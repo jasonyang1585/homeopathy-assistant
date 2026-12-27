@@ -137,6 +137,14 @@
     .print-only {
       display: none;
     }
+    @keyframes homeoSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .homeo-spin {
+      display: inline-block;
+      animation: homeoSpin 0.9s linear infinite !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sage-200 selection:text-sage-900">
@@ -680,7 +688,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 2.02</span>
+        <span>Version 2.03</span>
       </div>
     </div>
   </footer>
@@ -4470,7 +4478,7 @@ renderResponsiveStart();
 
       if (aiBtn) {
         aiBtn.disabled = true;
-        aiBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>AI 整理分類中...</span>';
+        aiBtn.innerHTML = '<i class="fa-solid fa-circle-notch homeo-spin"></i><span>AI 整理分類中...</span>';
       }
       if (localBtn) localBtn.disabled = true;
 
@@ -5741,8 +5749,19 @@ ${raw}` }] }],
 
       const btn = document.getElementById('btn-ai-symptom');
       const originalHtml = btn.innerHTML;
+      const activeModelLabel = (AI_MODELS_META[getSelectedAIModel()] || {}).label || 'Gemini AI';
       btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>AI 辨證分析中...</span>`;
+      btn.innerHTML = `
+        <div class="w-full flex-1 flex flex-col items-center justify-center text-center py-3 gap-2.5">
+          <div class="w-11 h-11 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center">
+            <span class="homeo-spin w-6 h-6 rounded-full border-[3px] border-amber-200 border-t-amber-600"></span>
+          </div>
+          <div class="space-y-0.5">
+            <div class="font-bold text-sm text-amber-800">AI 深度辨證分析中...</div>
+            <div class="text-[11px] text-sage-600">使用 ${activeModelLabel} 推理中，請稍候</div>
+          </div>
+        </div>
+      `;
 
       const systemPrompt = `你是一位精通 S.R. Phatak Concise Materia Medica、materiamedica.info 與英國 Bach Centre 38 種巴赫花精的順勢療法專家。
 請根據使用者提供的 ${diseaseNature === 'chronic' ? '8' : '7'} 面向諮詢資訊與病程性質（${diseaseNature === 'acute' ? '急性' : '慢性'}），嚴格遵守以下規則輸出 JSON：
@@ -5863,7 +5882,7 @@ ${raw}` }] }],
       const dimTotal = diseaseNature === 'chronic' ? 8 : 7;
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>正在併入 ${dimTotal} 大面向並重新辨證...</span>`;
+        btn.innerHTML = `<i class="fa-solid fa-spinner homeo-spin"></i><span>正在併入 ${dimTotal} 大面向並重新辨證...</span>`;
       }
 
       const inputs = getFormInputs();
@@ -6076,7 +6095,7 @@ ${replyText}`;
       const btn = document.getElementById('btn-ai-remedy');
       const originalHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>AI 檢索藥典中...</span>`;
+      btn.innerHTML = `<i class="fa-solid fa-spinner homeo-spin"></i><span>AI 檢索藥典中...</span>`;
 
       const systemPrompt = `你是一位精通 S.R. Phatak Concise Materia Medica 與 materiamedica.info 的順勢療法專家。
 使用者正在「單純查詢順勢療方名」，請輸出該療方的完整繁體中文藥典說明（療方名保留英文拉丁學名），包含 Origin（原料來源，說明屬於植物界、礦物界、動物界或生物製劑及具體取材部位）、Affinity（作用部位／親和力，說明該療方主要作用的器官、組織或系統）與 Etiology（病因／誘發因素，說明 S.R. Phatak 或經典藥典明確記載的典型病因或誘因；若藥典未特別記載請回傳空字串 ""，切勿自行編造）。
