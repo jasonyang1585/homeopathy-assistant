@@ -1,15 +1,63 @@
 // 這是 Vercel 的無伺服器函式 (Serverless Function)
-// 它的作用是安全地保管您的 API Key，不讓前端使用者看到，並支援安全切換指定模型
+// 安全保管 API Key、支援手動切換模型、驗證 Neon 密碼，並記錄各密碼使用量
 
 const ALLOWED_MODELS = [
   'gemini-4-hydrogen',
   'gemini-4-neon',
 ];
 
+// 預設允許的 Neon 密碼，亦可透過 Vercel 環境變數 NEON_PASSCODES (以逗號分隔，如 "0417,1129") 覆寫
+const DEFAULT_NEON_PASSCODES = ['0417', '1129'];
+
+function getAllowedPasscodes() {
+  const envCodes = (process.env.NEON_PASSCODES || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+  return envCodes.length > 0 ? envCodes : DEFAULT_NEON_PASSCODES;
+}
+
+async function sendUsageWebhook(record) {
+  const webhookUrl = (process.env.USAGE_WEBHOOK_URL || '').trim();
+  if (!webhookUrl) return;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+  } catch (err) {
+    console.warn('USAGE_WEBHOOK_ERROR:', err?.message || err);
+  }
+}
+
 export default async function handler(req, res) {
   // 只允許 POST 請求
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
+  const allowedPasscodes = getAllowedPasscodes();
+  const bodyObj = req.body && typeof req.body === 'object' ? req.body : {};
+  const { model: bodyModel, passcode: bodyPasscode, ...geminiPayload } = bodyObj;
+  const headerPasscode = String(req.headers['x-neon-passcode'] || '').trim();
+  const providedPasscode = headerPasscode || String(bodyPasscode || '').trim();
+
+  // 密碼驗證專用端點 (?action=verify-neon)
+  if (req.query?.action === 'verify-neon') {
+    if (allowedPasscodes.includes(providedPasscode)) {
+      console.log(JSON.stringify({
+        event: 'NEON_UNLOCK',
+        passcode: providedPasscode,
+        timestamp: new Date().toISOString(),
+      }));
+      return res.status(200).json({ ok: true });
+    }
+    return res.status(403).json({ ok: false, error: '密碼錯誤，請重新輸入。' });
   }
 
   // 從 Vercel 的環境變數中讀取您的 Gemini API Key
@@ -18,10 +66,8 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: '伺服器未設定 API Key' });
   }
 
-  // 從 query string (?model=...) 或 body.model 讀取前端選擇的模型（白名單驗證）
-  const bodyObj = req.body && typeof req.body === 'object' ? req.body : {};
-  const { model: bodyModel, ...geminiPayload } = bodyObj;
-  const requestedModel = (req.query?.model || bodyModel || '').trim();
+  // 判斷模型（白名單驗證）
+  const requestedModel = String(req.query?.model || bodyModel || '').trim();
   const envDefault = ALLOWED_MODELS.includes(process.env.GEMINI_MODEL)
     ? process.env.GEMINI_MODEL
     : 'gemini-4-hydrogen';
@@ -29,6 +75,13 @@ export default async function handler(req, res) {
   const selectedModel = ALLOWED_MODELS.includes(requestedModel)
     ? requestedModel
     : envDefault;
+
+  // 若呼叫 gemini-4-neon，後端強制驗證密碼
+  if (selectedModel === 'gemini-4-neon') {
+    if (!allowedPasscodes.includes(providedPasscode)) {
+      return res.status(403).json({ error: '使用 Gemini 4 Neon 需輸入正確授權密碼' });
+    }
+  }
 
   // 準備呼叫 Google Gemini 的真實網址
   const googleUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`;
@@ -46,7 +99,22 @@ export default async function handler(req, res) {
     // 取得 Google 的回覆
     const data = await googleRes.json();
 
-    // 將結果回傳給您的前端網頁（附帶實際使用的模型標頭方便除錯）
+    // 若為 Neon 且呼叫成功，記錄密碼使用量（Vercel Logs + 選用 Google Sheets Webhook）
+    if (selectedModel === 'gemini-4-neon' && googleRes.ok) {
+      const usage = data?.usageMetadata || {};
+      const record = {
+        event: 'NEON_USAGE',
+        passcode: providedPasscode,
+        model: selectedModel,
+        timestamp: new Date().toISOString(),
+        promptTokens: usage.promptTokenCount || 0,
+        candidatesTokens: usage.candidatesTokenCount || 0,
+        totalTokens: usage.totalTokenCount || 0,
+      };
+      console.log(JSON.stringify(record));
+      await sendUsageWebhook(record);
+    }
+
     res.setHeader('X-Gemini-Model', selectedModel);
     return res.status(googleRes.status).json(data);
 
