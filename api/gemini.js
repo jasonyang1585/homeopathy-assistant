@@ -1,20 +1,21 @@
 // 這是 Vercel 的無伺服器函式 (Serverless Function)
-// 安全保管 API Key、支援手動切換模型、驗證 Neon 密碼，並記錄各密碼使用量
+// 安全保管 API Key、支援手動切換模型、驗證 Carbon 密碼，並記錄各密碼使用量
 
 const ALLOWED_MODELS = [
   'gemini-4-hydrogen',
-  'gemini-4-neon',
+  'gemini-4-carbon',
 ];
 
-// 預設允許的 Neon 密碼，亦可透過 Vercel 環境變數 NEON_PASSCODES (以逗號分隔，如 "0417,1129") 覆寫
-const DEFAULT_NEON_PASSCODES = ['0417', '1129'];
+// 預設允許的 Carbon 密碼，亦可透過 Vercel 環境變數 CARBON_PASSCODES（或沿用舊名 NEON_PASSCODES，以逗號分隔，如 "0417,1129"）覆寫
+const DEFAULT_CARBON_PASSCODES = ['0417', '1129'];
 
 function getAllowedPasscodes() {
-  const envCodes = (process.env.NEON_PASSCODES || '')
+  const rawEnv = process.env.CARBON_PASSCODES || process.env.NEON_PASSCODES || '';
+  const envCodes = rawEnv
     .split(',')
     .map(s => s.trim())
     .filter(Boolean);
-  return envCodes.length > 0 ? envCodes : DEFAULT_NEON_PASSCODES;
+  return envCodes.length > 0 ? envCodes : DEFAULT_CARBON_PASSCODES;
 }
 
 async function sendUsageWebhook(record) {
@@ -44,14 +45,16 @@ export default async function handler(req, res) {
   const allowedPasscodes = getAllowedPasscodes();
   const bodyObj = req.body && typeof req.body === 'object' ? req.body : {};
   const { model: bodyModel, passcode: bodyPasscode, ...geminiPayload } = bodyObj;
-  const headerPasscode = String(req.headers['x-neon-passcode'] || '').trim();
+  const headerPasscode = String(
+    req.headers['x-carbon-passcode'] || req.headers['x-neon-passcode'] || ''
+  ).trim();
   const providedPasscode = headerPasscode || String(bodyPasscode || '').trim();
 
-  // 密碼驗證專用端點 (?action=verify-neon)
-  if (req.query?.action === 'verify-neon') {
+  // 密碼驗證專用端點 (?action=verify-carbon)
+  if (req.query?.action === 'verify-carbon' || req.query?.action === 'verify-neon') {
     if (allowedPasscodes.includes(providedPasscode)) {
       console.log(JSON.stringify({
-        event: 'NEON_UNLOCK',
+        event: 'CARBON_UNLOCK',
         passcode: providedPasscode,
         timestamp: new Date().toISOString(),
       }));
@@ -76,10 +79,10 @@ export default async function handler(req, res) {
     ? requestedModel
     : envDefault;
 
-  // 若呼叫 gemini-4-neon，後端強制驗證密碼
-  if (selectedModel === 'gemini-4-neon') {
+  // 若呼叫 gemini-4-carbon，後端強制驗證密碼
+  if (selectedModel === 'gemini-4-carbon') {
     if (!allowedPasscodes.includes(providedPasscode)) {
-      return res.status(403).json({ error: '使用 Gemini 4 Neon 需輸入正確授權密碼' });
+      return res.status(403).json({ error: '使用 Gemini 4 Carbon 需輸入正確授權密碼' });
     }
   }
 
@@ -99,11 +102,11 @@ export default async function handler(req, res) {
     // 取得 Google 的回覆
     const data = await googleRes.json();
 
-    // 若為 Neon 且呼叫成功，記錄密碼使用量（Vercel Logs + 選用 Google Sheets Webhook）
-    if (selectedModel === 'gemini-4-neon' && googleRes.ok) {
+    // 若為 Carbon 且呼叫成功，記錄密碼使用量（Vercel Logs + 選用 Google Sheets Webhook）
+    if (selectedModel === 'gemini-4-carbon' && googleRes.ok) {
       const usage = data?.usageMetadata || {};
       const record = {
-        event: 'NEON_USAGE',
+        event: 'CARBON_USAGE',
         passcode: providedPasscode,
         model: selectedModel,
         timestamp: new Date().toISOString(),
