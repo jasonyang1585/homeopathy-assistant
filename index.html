@@ -109,7 +109,7 @@
       #guided-modal,
       #import-modal,
       #settings-modal,
-      #neon-auth-modal,
+      #carbon-auth-modal,
       #remedy-detail-modal,
       .no-print {
         display: none !important;
@@ -178,11 +178,11 @@
             title="Gemini 4 Hydrogen：快速回應、日常辨證（支援免費層與付費層）">
             Hydrogen
           </button>
-          <button type="button" id="model-btn-neon" onclick="handleNeonButtonClick()"
+          <button type="button" id="model-btn-carbon" onclick="handleCarbonButtonClick()"
             class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-sage-200 hover:text-white whitespace-nowrap inline-flex items-center gap-1"
-            title="Gemini 4 Neon：進階深度推理（需輸入授權密碼）">
-            <i id="model-btn-neon-icon" class="fa-solid fa-key text-[10px]"></i>
-            <span>Neon</span>
+            title="Gemini 4 Carbon：進階深度推理（需輸入授權密碼）">
+            <i id="model-btn-carbon-icon" class="fa-solid fa-key text-[10px]"></i>
+            <span>Carbon</span>
           </button>
         </div>
 
@@ -688,7 +688,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 2.05</span>
+        <span>Version 2.06</span>
       </div>
     </div>
   </footer>
@@ -770,16 +770,16 @@
     </div>
   </div>
 
-  <!-- Neon Passcode Auth & Usage Modal -->
-  <div id="neon-auth-modal" onclick="if(event.target===this) closeNeonAuthModal()"
+  <!-- Carbon Passcode Auth & Usage Modal -->
+  <div id="carbon-auth-modal" onclick="if(event.target===this) closeCarbonAuthModal()"
     class="hidden fixed inset-0 bg-sage-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity">
     <div class="bg-linen-50 rounded-2xl w-full max-w-md shadow-2xl border border-amber-300 overflow-hidden">
       <div class="bg-sage-800 px-5 py-4 flex items-center justify-between text-linen-50">
         <h3 class="font-serif font-bold text-base flex items-center gap-2">
           <i class="fa-solid fa-key text-amber-300"></i>
-          <span>Gemini 4 Neon 授權驗證</span>
+          <span>Gemini 4 Carbon 授權驗證</span>
         </h3>
-        <button type="button" onclick="closeNeonAuthModal()" class="text-sage-300 hover:text-white transition">
+        <button type="button" onclick="closeCarbonAuthModal()" class="text-sage-300 hover:text-white transition">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
@@ -791,45 +791,45 @@
             <i class="fa-solid fa-key text-3xl text-amber-600"></i>
           </div>
           <div>
-            <div id="neon-modal-heading" class="font-serif font-bold text-sage-900 text-base">請輸入授權密碼以啟用 Neon</div>
-            <p id="neon-modal-sub" class="text-xs text-sage-600 mt-0.5">輸入正確密碼後即可切換至 Gemini 4 Neon 進階推理模型，系統將同步記錄各密碼使用量。</p>
+            <div id="carbon-modal-heading" class="font-serif font-bold text-sage-900 text-base">請輸入授權密碼以啟用 Carbon</div>
+            <p id="carbon-modal-sub" class="text-xs text-sage-600 mt-0.5">輸入正確密碼後即可切換至 Gemini 4 Carbon 進階推理模型，系統將同步記錄各密碼使用量。</p>
           </div>
         </div>
 
         <!-- Passcode Input Form -->
-        <div id="neon-passcode-form" class="space-y-2.5">
+        <div id="carbon-passcode-form" class="space-y-2.5">
           <div class="relative">
             <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-500 text-sm"></i>
-            <input type="password" id="neon-passcode-input" inputmode="numeric" maxlength="12" autocomplete="off"
-              onkeydown="if(event.key==='Enter') submitNeonPasscode()"
+            <input type="password" id="carbon-passcode-input" inputmode="numeric" maxlength="12" autocomplete="off"
+              onkeydown="if(event.key==='Enter') submitCarbonPasscode()"
               placeholder="請輸入 4 位數授權密碼..."
               class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-linen-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none text-sm font-mono tracking-widest bg-white" />
-            <button type="button" onclick="toggleNeonPasscodeVisibility()" title="顯示／隱藏密碼"
+            <button type="button" onclick="toggleCarbonPasscodeVisibility()" title="顯示／隱藏密碼"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-sage-400 hover:text-sage-700 transition">
-              <i id="neon-passcode-eye" class="fa-regular fa-eye"></i>
+              <i id="carbon-passcode-eye" class="fa-regular fa-eye"></i>
             </button>
           </div>
-          <div id="neon-passcode-error" class="hidden text-xs font-semibold text-red-600 flex items-center gap-1.5">
+          <div id="carbon-passcode-error" class="hidden text-xs font-semibold text-red-600 flex items-center gap-1.5">
             <i class="fa-solid fa-circle-exclamation"></i>
-            <span id="neon-passcode-error-text">密碼錯誤，請重新輸入。</span>
+            <span id="carbon-passcode-error-text">密碼錯誤，請重新輸入。</span>
           </div>
         </div>
 
         <!-- Unlocked Usage Statistics Panel (Visible once unlocked) -->
-        <div id="neon-usage-section" class="hidden bg-white border border-sage-200 rounded-xl p-3.5 space-y-2.5">
+        <div id="carbon-usage-section" class="hidden bg-white border border-sage-200 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between border-b border-linen-200 pb-2">
             <span class="text-xs font-bold text-sage-800 flex items-center gap-1.5">
               <i class="fa-solid fa-chart-column text-amber-600"></i>
-              <span>Neon 密碼使用量統計（本機紀錄）</span>
+              <span>Carbon 密碼使用量統計（本機紀錄）</span>
             </span>
-            <span id="neon-active-code-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300"></span>
+            <span id="carbon-active-code-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300"></span>
           </div>
-          <div id="neon-usage-table" class="space-y-1.5 text-xs text-sage-700"></div>
+          <div id="carbon-usage-table" class="space-y-1.5 text-xs text-sage-700"></div>
           <div class="flex items-center justify-between pt-1.5 border-t border-linen-200 text-[11px]">
-            <button type="button" onclick="copyNeonUsageStats()" class="text-sage-700 hover:text-sage-900 font-semibold inline-flex items-center gap-1">
+            <button type="button" onclick="copyCarbonUsageStats()" class="text-sage-700 hover:text-sage-900 font-semibold inline-flex items-center gap-1">
               <i class="fa-regular fa-copy"></i> 複製統計
             </button>
-            <button type="button" onclick="resetNeonUsageStats()" class="text-red-600 hover:text-red-800 font-semibold inline-flex items-center gap-1">
+            <button type="button" onclick="resetCarbonUsageStats()" class="text-red-600 hover:text-red-800 font-semibold inline-flex items-center gap-1">
               <i class="fa-solid fa-rotate-left"></i> 歸零本機統計
             </button>
           </div>
@@ -837,17 +837,17 @@
       </div>
 
       <div class="px-5 py-3.5 bg-linen-100 border-t border-linen-200 flex items-center justify-between gap-2">
-        <button type="button" id="neon-switch-hydrogen-btn" onclick="lockAndSwitchToHydrogen()"
+        <button type="button" id="carbon-switch-hydrogen-btn" onclick="lockAndSwitchToHydrogen()"
           class="hidden text-xs font-bold text-sage-600 hover:text-sage-900 underline underline-offset-2">
           切回 Hydrogen
         </button>
         <div class="flex items-center gap-2 ml-auto">
-          <button type="button" onclick="closeNeonAuthModal()"
+          <button type="button" onclick="closeCarbonAuthModal()"
             class="px-4 py-2 text-sm font-bold text-sage-600 hover:text-sage-900 transition">取消</button>
-          <button type="button" id="neon-verify-submit-btn" onclick="submitNeonPasscode()"
+          <button type="button" id="carbon-verify-submit-btn" onclick="submitCarbonPasscode()"
             class="px-5 py-2 text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow transition inline-flex items-center gap-1.5">
             <i class="fa-solid fa-key text-xs"></i>
-            <span>驗證並切換 Neon</span>
+            <span>驗證並切換 Carbon</span>
           </button>
         </div>
       </div>
@@ -5303,37 +5303,37 @@ ${raw}` }] }],
     // 6. GEMINI API INTEGRATION (AI 深度辨證 & 任意藥典檢索)
     // =========================================================================
     const AI_MODEL_STORAGE_KEY = 'homeo_selected_ai_model';
-    const NEON_SESSION_CODE_KEY = 'homeo_neon_passcode_session';
-    const NEON_USAGE_STORAGE_KEY = 'homeo_neon_usage_stats';
-    const NEON_VALID_PASSCODES = ['0417', '1129'];
+    const CARBON_SESSION_CODE_KEY = 'homeo_carbon_passcode_session';
+    const CARBON_USAGE_STORAGE_KEY = 'homeo_carbon_usage_stats';
+    const CARBON_VALID_PASSCODES = ['0417', '1129'];
     const AI_MODELS_META = {
       'gemini-4-hydrogen': { label: 'Gemini 4 Hydrogen', short: 'Hydrogen' },
-      'gemini-4-neon': { label: 'Gemini 4 Neon', short: 'Neon' }
+      'gemini-4-carbon': { label: 'Gemini 4 Carbon', short: 'Carbon' }
     };
 
-    function getActiveNeonPasscode() {
+    function getActiveCarbonPasscode() {
       try {
-        const code = sessionStorage.getItem(NEON_SESSION_CODE_KEY) || '';
-        return NEON_VALID_PASSCODES.includes(code) ? code : '';
+        const code = sessionStorage.getItem(CARBON_SESSION_CODE_KEY) || '';
+        return CARBON_VALID_PASSCODES.includes(code) ? code : '';
       } catch (e) {
         return '';
       }
     }
 
-    function setActiveNeonPasscode(code) {
+    function setActiveCarbonPasscode(code) {
       try {
-        if (code) sessionStorage.setItem(NEON_SESSION_CODE_KEY, code);
-        else sessionStorage.removeItem(NEON_SESSION_CODE_KEY);
+        if (code) sessionStorage.setItem(CARBON_SESSION_CODE_KEY, code);
+        else sessionStorage.removeItem(CARBON_SESSION_CODE_KEY);
       } catch (e) {}
     }
 
-    function getNeonUsageStats() {
+    function getCarbonUsageStats() {
       const base = {};
-      NEON_VALID_PASSCODES.forEach(c => {
+      CARBON_VALID_PASSCODES.forEach(c => {
         base[c] = { count: 0, totalTokens: 0, lastUsed: '' };
       });
       try {
-        const raw = localStorage.getItem(NEON_USAGE_STORAGE_KEY);
+        const raw = localStorage.getItem(CARBON_USAGE_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           Object.keys(parsed || {}).forEach(k => {
@@ -5348,9 +5348,9 @@ ${raw}` }] }],
       return base;
     }
 
-    function recordNeonUsage(passcode, usageMetadata) {
+    function recordCarbonUsage(passcode, usageMetadata) {
       if (!passcode) return;
-      const stats = getNeonUsageStats();
+      const stats = getCarbonUsageStats();
       if (!stats[passcode]) {
         stats[passcode] = { count: 0, totalTokens: 0, lastUsed: '' };
       }
@@ -5359,7 +5359,7 @@ ${raw}` }] }],
       stats[passcode].totalTokens += tokens;
       stats[passcode].lastUsed = new Date().toLocaleString('zh-TW', { hour12: false });
       try {
-        localStorage.setItem(NEON_USAGE_STORAGE_KEY, JSON.stringify(stats));
+        localStorage.setItem(CARBON_USAGE_STORAGE_KEY, JSON.stringify(stats));
       } catch (e) {}
       updateAIModelUI();
     }
@@ -5367,9 +5367,9 @@ ${raw}` }] }],
     function getSelectedAIModel() {
       try {
         const saved = localStorage.getItem(AI_MODEL_STORAGE_KEY);
-        if (saved === 'gemini-4-neon') {
-          // 必須在目前工作階段已通過密碼驗證才維持 Neon，否則退回 Hydrogen
-          return getActiveNeonPasscode() ? 'gemini-4-neon' : 'gemini-4-hydrogen';
+        if (saved === 'gemini-4-carbon') {
+          // 必須在目前工作階段已通過密碼驗證才維持 Carbon，否則退回 Hydrogen
+          return getActiveCarbonPasscode() ? 'gemini-4-carbon' : 'gemini-4-hydrogen';
         }
         if (saved && AI_MODELS_META[saved]) return saved;
       } catch (e) {}
@@ -5378,25 +5378,25 @@ ${raw}` }] }],
 
     function updateAIModelUI() {
       const current = getSelectedAIModel();
-      const activeCode = getActiveNeonPasscode();
+      const activeCode = getActiveCarbonPasscode();
       const btnH = document.getElementById('model-btn-hydrogen');
-      const btnN = document.getElementById('model-btn-neon');
-      const neonIcon = document.getElementById('model-btn-neon-icon');
+      const btnN = document.getElementById('model-btn-carbon');
+      const carbonIcon = document.getElementById('model-btn-carbon-icon');
       const activeCls = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-white shadow-sm whitespace-nowrap inline-flex items-center gap-1';
       const inactiveCls = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-sage-200 hover:text-white whitespace-nowrap inline-flex items-center gap-1';
       if (btnH) btnH.className = current === 'gemini-4-hydrogen' ? activeCls : inactiveCls;
       if (btnN) {
-        btnN.className = current === 'gemini-4-neon' ? activeCls : inactiveCls;
-        if (current === 'gemini-4-neon' && activeCode) {
-          const stats = getNeonUsageStats();
+        btnN.className = current === 'gemini-4-carbon' ? activeCls : inactiveCls;
+        if (current === 'gemini-4-carbon' && activeCode) {
+          const stats = getCarbonUsageStats();
           const cnt = stats[activeCode]?.count || 0;
-          btnN.title = `Gemini 4 Neon（授權密碼 ${activeCode}・已使用 ${cnt} 次，點擊可查看統計或更換密碼）`;
+          btnN.title = `Gemini 4 Carbon（授權密碼 ${activeCode}・已使用 ${cnt} 次，點擊可查看統計或更換密碼）`;
         } else {
-          btnN.title = 'Gemini 4 Neon：進階深度推理（需輸入授權密碼）';
+          btnN.title = 'Gemini 4 Carbon：進階深度推理（需輸入授權密碼）';
         }
       }
-      if (neonIcon) {
-        neonIcon.className = current === 'gemini-4-neon'
+      if (carbonIcon) {
+        carbonIcon.className = current === 'gemini-4-carbon'
           ? 'fa-solid fa-key text-[10px] text-amber-100'
           : 'fa-solid fa-key text-[10px] text-amber-300';
       }
@@ -5404,8 +5404,8 @@ ${raw}` }] }],
 
     function setSelectedAIModel(modelId) {
       if (!AI_MODELS_META[modelId]) return;
-      if (modelId === 'gemini-4-neon' && !getActiveNeonPasscode()) {
-        openNeonAuthModal();
+      if (modelId === 'gemini-4-carbon' && !getActiveCarbonPasscode()) {
+        openCarbonAuthModal();
         return;
       }
       try {
@@ -5415,21 +5415,21 @@ ${raw}` }] }],
       showToast(`已切換 AI 模型為 ${AI_MODELS_META[modelId].label}`);
     }
 
-    function handleNeonButtonClick() {
-      // 每次點擊 Neon 皆開啟密碼視窗（若已解鎖則同時顯示使用統計與更換密碼選項）
-      openNeonAuthModal();
+    function handleCarbonButtonClick() {
+      // 每次點擊 Carbon 皆開啟密碼視窗（若已解鎖則同時顯示使用統計與更換密碼選項）
+      openCarbonAuthModal();
     }
 
-    function renderNeonUsageTable() {
-      const container = document.getElementById('neon-usage-table');
-      const badge = document.getElementById('neon-active-code-badge');
-      const activeCode = getActiveNeonPasscode();
-      const stats = getNeonUsageStats();
+    function renderCarbonUsageTable() {
+      const container = document.getElementById('carbon-usage-table');
+      const badge = document.getElementById('carbon-active-code-badge');
+      const activeCode = getActiveCarbonPasscode();
+      const stats = getCarbonUsageStats();
       if (badge) {
         badge.textContent = activeCode ? `目前密碼：${activeCode}` : '';
       }
       if (!container) return;
-      container.innerHTML = NEON_VALID_PASSCODES.map(code => {
+      container.innerHTML = CARBON_VALID_PASSCODES.map(code => {
         const item = stats[code] || { count: 0, totalTokens: 0, lastUsed: '' };
         const isCurrent = code === activeCode;
         return `
@@ -5448,54 +5448,54 @@ ${raw}` }] }],
       }).join('');
     }
 
-    function openNeonAuthModal() {
-      const modal = document.getElementById('neon-auth-modal');
-      const input = document.getElementById('neon-passcode-input');
-      const errBox = document.getElementById('neon-passcode-error');
-      const usageSection = document.getElementById('neon-usage-section');
-      const switchHBtn = document.getElementById('neon-switch-hydrogen-btn');
-      const heading = document.getElementById('neon-modal-heading');
-      const sub = document.getElementById('neon-modal-sub');
-      const submitBtn = document.getElementById('neon-verify-submit-btn');
+    function openCarbonAuthModal() {
+      const modal = document.getElementById('carbon-auth-modal');
+      const input = document.getElementById('carbon-passcode-input');
+      const errBox = document.getElementById('carbon-passcode-error');
+      const usageSection = document.getElementById('carbon-usage-section');
+      const switchHBtn = document.getElementById('carbon-switch-hydrogen-btn');
+      const heading = document.getElementById('carbon-modal-heading');
+      const sub = document.getElementById('carbon-modal-sub');
+      const submitBtn = document.getElementById('carbon-verify-submit-btn');
 
       if (errBox) errBox.classList.add('hidden');
       if (input) {
         input.value = '';
         input.type = 'password';
       }
-      const eye = document.getElementById('neon-passcode-eye');
+      const eye = document.getElementById('carbon-passcode-eye');
       if (eye) eye.className = 'fa-regular fa-eye';
 
-      const activeCode = getActiveNeonPasscode();
-      const isNeonActive = getSelectedAIModel() === 'gemini-4-neon' && !!activeCode;
+      const activeCode = getActiveCarbonPasscode();
+      const isCarbonActive = getSelectedAIModel() === 'gemini-4-carbon' && !!activeCode;
 
-      if (isNeonActive) {
-        if (heading) heading.textContent = `已啟用 Gemini 4 Neon（密碼 ${activeCode}）`;
+      if (isCarbonActive) {
+        if (heading) heading.textContent = `已啟用 Gemini 4 Carbon（密碼 ${activeCode}）`;
         if (sub) sub.textContent = '下方為本機記錄之各密碼使用量；若要改用其他密碼，請直接輸入新密碼切換。';
         if (usageSection) usageSection.classList.remove('hidden');
         if (switchHBtn) switchHBtn.classList.remove('hidden');
         if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-key text-xs"></i><span>切換密碼</span>';
-        renderNeonUsageTable();
+        renderCarbonUsageTable();
       } else {
-        if (heading) heading.textContent = '請輸入授權密碼以啟用 Neon';
-        if (sub) sub.textContent = '輸入正確密碼後即可切換至 Gemini 4 Neon 進階推理模型，系統將同步記錄各密碼使用量。';
+        if (heading) heading.textContent = '請輸入授權密碼以啟用 Carbon';
+        if (sub) sub.textContent = '輸入正確密碼後即可切換至 Gemini 4 Carbon 進階推理模型，系統將同步記錄各密碼使用量。';
         if (usageSection) usageSection.classList.add('hidden');
         if (switchHBtn) switchHBtn.classList.add('hidden');
-        if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-key text-xs"></i><span>驗證並切換 Neon</span>';
+        if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-key text-xs"></i><span>驗證並切換 Carbon</span>';
       }
 
       if (modal) modal.classList.remove('hidden');
       setTimeout(() => { if (input) input.focus(); }, 50);
     }
 
-    function closeNeonAuthModal() {
-      const modal = document.getElementById('neon-auth-modal');
+    function closeCarbonAuthModal() {
+      const modal = document.getElementById('carbon-auth-modal');
       if (modal) modal.classList.add('hidden');
     }
 
-    function toggleNeonPasscodeVisibility() {
-      const input = document.getElementById('neon-passcode-input');
-      const eye = document.getElementById('neon-passcode-eye');
+    function toggleCarbonPasscodeVisibility() {
+      const input = document.getElementById('carbon-passcode-input');
+      const eye = document.getElementById('carbon-passcode-eye');
       if (!input) return;
       if (input.type === 'password') {
         input.type = 'text';
@@ -5507,16 +5507,16 @@ ${raw}` }] }],
     }
 
     function lockAndSwitchToHydrogen() {
-      setActiveNeonPasscode('');
+      setActiveCarbonPasscode('');
       setSelectedAIModel('gemini-4-hydrogen');
-      closeNeonAuthModal();
+      closeCarbonAuthModal();
     }
 
-    async function submitNeonPasscode() {
-      const input = document.getElementById('neon-passcode-input');
-      const errBox = document.getElementById('neon-passcode-error');
-      const errText = document.getElementById('neon-passcode-error-text');
-      const submitBtn = document.getElementById('neon-verify-submit-btn');
+    async function submitCarbonPasscode() {
+      const input = document.getElementById('carbon-passcode-input');
+      const errBox = document.getElementById('carbon-passcode-error');
+      const errText = document.getElementById('carbon-passcode-error-text');
+      const submitBtn = document.getElementById('carbon-verify-submit-btn');
       const code = (input ? input.value : '').trim();
 
       if (!code) {
@@ -5535,11 +5535,11 @@ ${raw}` }] }],
       let verified = false;
       try {
         // 先嘗試後端驗證，若處於離線／純本機開啟則自動回退至本機名單驗證
-        const resp = await fetch('/api/gemini?action=verify-neon', {
+        const resp = await fetch('/api/gemini?action=verify-carbon', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-Neon-Passcode': code
+            'X-Carbon-Passcode': code
           },
           body: JSON.stringify({ passcode: code })
         });
@@ -5549,10 +5549,10 @@ ${raw}` }] }],
         } else if (resp.status === 403) {
           verified = false;
         } else {
-          verified = NEON_VALID_PASSCODES.includes(code);
+          verified = CARBON_VALID_PASSCODES.includes(code);
         }
       } catch (e) {
-        verified = NEON_VALID_PASSCODES.includes(code);
+        verified = CARBON_VALID_PASSCODES.includes(code);
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -5570,53 +5570,53 @@ ${raw}` }] }],
         return;
       }
 
-      setActiveNeonPasscode(code);
+      setActiveCarbonPasscode(code);
       try {
-        localStorage.setItem(AI_MODEL_STORAGE_KEY, 'gemini-4-neon');
+        localStorage.setItem(AI_MODEL_STORAGE_KEY, 'gemini-4-carbon');
       } catch (e) {}
       updateAIModelUI();
-      closeNeonAuthModal();
-      const stats = getNeonUsageStats();
+      closeCarbonAuthModal();
+      const stats = getCarbonUsageStats();
       const cnt = stats[code]?.count || 0;
-      showToast(`密碼 ${code} 驗證成功！已切換為 Gemini 4 Neon（本機累計 ${cnt} 次）`);
+      showToast(`密碼 ${code} 驗證成功！已切換為 Gemini 4 Carbon（本機累計 ${cnt} 次）`);
     }
 
-    function copyNeonUsageStats() {
-      const stats = getNeonUsageStats();
-      const lines = ['【順勢療方助手｜Gemini 4 Neon 密碼使用量統計】'];
-      NEON_VALID_PASSCODES.forEach(code => {
+    function copyCarbonUsageStats() {
+      const stats = getCarbonUsageStats();
+      const lines = ['【順勢療方助手｜Gemini 4 Carbon 密碼使用量統計】'];
+      CARBON_VALID_PASSCODES.forEach(code => {
         const item = stats[code] || { count: 0, totalTokens: 0, lastUsed: '' };
         lines.push(`• 密碼 ${code}：${item.count} 次呼叫（累計 ${item.totalTokens.toLocaleString()} tokens）｜最近使用：${item.lastUsed || '尚無'}`);
       });
       const text = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('已複製 Neon 使用量統計！'));
+        navigator.clipboard.writeText(text).then(() => showToast('已複製 Carbon 使用量統計！'));
       } else {
         showToast(text);
       }
     }
 
-    function resetNeonUsageStats() {
-      if (!confirm('確定要歸零此瀏覽器的 Neon 密碼使用量統計嗎？（不影響 Vercel 伺服器端紀錄）')) return;
+    function resetCarbonUsageStats() {
+      if (!confirm('確定要歸零此瀏覽器的 Carbon 密碼使用量統計嗎？（不影響 Vercel 伺服器端紀錄）')) return;
       try {
-        localStorage.removeItem(NEON_USAGE_STORAGE_KEY);
+        localStorage.removeItem(CARBON_USAGE_STORAGE_KEY);
       } catch (e) {}
-      renderNeonUsageTable();
+      renderCarbonUsageTable();
       updateAIModelUI();
-      showToast('已歸零本機 Neon 使用量統計');
+      showToast('已歸零本機 Carbon 使用量統計');
     }
 
     // 頁面載入後初始化模型按鈕狀態
     updateAIModelUI();
 
     async function fetchGeminiWithBackoff(payload, retries = 3) {
-      // ⭐ 呼叫 Vercel 後端 API，並帶入使用者手動選擇的模型參數與 Neon 授權密碼
+      // ⭐ 呼叫 Vercel 後端 API，並帶入使用者手動選擇的模型參數與 Carbon 授權密碼
       const selectedModel = getSelectedAIModel();
-      const neonCode = selectedModel === 'gemini-4-neon' ? getActiveNeonPasscode() : '';
+      const carbonCode = selectedModel === 'gemini-4-carbon' ? getActiveCarbonPasscode() : '';
       const apiUrl = `/api/gemini?model=${encodeURIComponent(selectedModel)}`;
       const headers = { 'Content-Type': 'application/json' };
-      if (neonCode) {
-        headers['X-Neon-Passcode'] = neonCode;
+      if (carbonCode) {
+        headers['X-Carbon-Passcode'] = carbonCode;
       }
       
       for (let i = 0; i < retries; i++) {
@@ -5632,11 +5632,11 @@ ${raw}` }] }],
             const errMsg = typeof errData.error === 'string'
               ? errData.error
               : (errData.error?.message || `HTTP ${response.status}`);
-            if (response.status === 403 && selectedModel === 'gemini-4-neon') {
-              setActiveNeonPasscode('');
+            if (response.status === 403 && selectedModel === 'gemini-4-carbon') {
+              setActiveCarbonPasscode('');
               try { localStorage.setItem(AI_MODEL_STORAGE_KEY, 'gemini-4-hydrogen'); } catch (e) {}
               updateAIModelUI();
-              openNeonAuthModal();
+              openCarbonAuthModal();
               throw new Error(errMsg);
             }
             throw new Error(errMsg);
@@ -5645,8 +5645,8 @@ ${raw}` }] }],
           const result = await response.json();
           const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (!text) throw new Error("Empty response");
-          if (selectedModel === 'gemini-4-neon' && neonCode) {
-            recordNeonUsage(neonCode, result?.usageMetadata);
+          if (selectedModel === 'gemini-4-carbon' && carbonCode) {
+            recordCarbonUsage(carbonCode, result?.usageMetadata);
           }
           return JSON.parse(text);
         } catch (err) {
