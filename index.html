@@ -688,7 +688,7 @@
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-sage-400 gap-2">
         <span>© 2026 順勢療方助手 Homeopathic Materia Medica Assistant</span>
-        <span>Version 2.07</span>
+        <span>Version 2.08</span>
       </div>
     </div>
   </footer>
@@ -4276,6 +4276,24 @@ renderResponsiveStart();
 
     function closeImportModal() {
       document.getElementById('import-modal').classList.add('hidden');
+    }
+
+    // 獨立入口支援：網址加上 #import 時，自動切至「症狀評估配對」並開啟「貼入外部整理資料」視窗
+    function handleImportHashEntry() {
+      const hash = (window.location.hash || '').trim().toLowerCase();
+      if (/^#import(?:\b|\/|\?|$)/.test(hash)) {
+        if (currentMode !== 'symptom') {
+          switchMode('symptom');
+        }
+        openImportModal();
+      }
+    }
+
+    window.addEventListener('hashchange', handleImportHashEntry);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', handleImportHashEntry);
+    } else {
+      handleImportHashEntry();
     }
 
     function fillImportSample() {
